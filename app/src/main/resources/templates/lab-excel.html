@@ -98,10 +98,11 @@
   <section>
     <h2>코드</h2>
     <ul>
-      <li><a href="https://github.com/tjdxosla911/bottleneck-lab/blob/main/app/src/main/java/dev/m3/lab/excel/BeforeExcelExporter.java" target="_blank" rel="noopener">BeforeExcelExporter.java</a> — 레거시 방식</li>
-      <li><a href="https://github.com/tjdxosla911/bottleneck-lab/blob/main/app/src/main/java/dev/m3/lab/excel/AfterExcelExporter.java" target="_blank" rel="noopener">AfterExcelExporter.java</a> — 스트리밍 + SXSSF</li>
-      <li><a href="https://github.com/tjdxosla911/bottleneck-lab/blob/main/app/src/main/java/dev/m3/lab/excel/TaskExportQuery.java" target="_blank" rel="noopener">TaskExportQuery.java</a> — QueryDSL 동적 조건 + DTO 프로젝션</li>
-      <li><a href="https://github.com/tjdxosla911/bottleneck-lab/blob/main/app/src/main/java/dev/m3/lab/excel/ExportGate.java" target="_blank" rel="noopener">ExportGate.java</a> — 동시 실행 제한</li>
+      <li><a href="https://github.com/tjdxosla911/bottleneck-lab/blob/main/app/src/main/java/dev/m3/lab/excel/application/service/InMemoryExportService.java" target="_blank" rel="noopener">InMemoryExportService.java</a> — Before: 전체 조회 + 힙에 통째로 생성</li>
+      <li><a href="https://github.com/tjdxosla911/bottleneck-lab/blob/main/app/src/main/java/dev/m3/lab/excel/application/service/StreamingExportService.java" target="_blank" rel="noopener">StreamingExportService.java</a> — After: 스트리밍 조회 → 스트리밍 시트, 동시 실행 제한</li>
+      <li><a href="https://github.com/tjdxosla911/bottleneck-lab/blob/main/app/src/main/java/dev/m3/lab/excel/application/service/ExportThrottle.java" target="_blank" rel="noopener">ExportThrottle.java</a> — 동시 실행 제한 (공정 세마포어)</li>
+      <li><a href="https://github.com/tjdxosla911/bottleneck-lab/blob/main/app/src/main/java/dev/m3/lab/excel/adapter/out/persistence/QuerydslTaskStreamAdapter.java" target="_blank" rel="noopener">QuerydslTaskStreamAdapter.java</a> — QueryDSL 동적 조건 + DTO 프로젝션 + fetch size 스트리밍</li>
+      <li><a href="https://github.com/tjdxosla911/bottleneck-lab/blob/main/app/src/main/java/dev/m3/lab/excel/adapter/out/spreadsheet/SxssfSpreadsheetAdapter.java" target="_blank" rel="noopener">SxssfSpreadsheetAdapter.java</a> — SXSSF: 100행씩만 힙에 (XSSF 어댑터와 같은 포트)</li>
     </ul>
   </section>
 </main>

@@ -97,10 +97,11 @@
   <section>
     <h2>코드</h2>
     <ul>
-      <li><a href="https://github.com/tjdxosla911/bottleneck-lab/blob/main/app/src/main/java/dev/m3/lab/event/BeforeOrderService.java" target="_blank" rel="noopener">BeforeOrderService.java</a> — 트랜잭션 안의 결제 호출 + Lost Update</li>
-      <li><a href="https://github.com/tjdxosla911/bottleneck-lab/blob/main/app/src/main/java/dev/m3/lab/event/StockGate.java" target="_blank" rel="noopener">StockGate.java</a> — Redis Lua 원자 재고 차감</li>
-      <li><a href="https://github.com/tjdxosla911/bottleneck-lab/blob/main/app/src/main/java/dev/m3/lab/event/AfterOrderService.java" target="_blank" rel="noopener">AfterOrderService.java</a> — 결제 분리, 조건부 UPDATE, 보상 처리</li>
-      <li><a href="https://github.com/tjdxosla911/bottleneck-lab/blob/main/app/src/main/java/dev/m3/lab/event/EventProductRepository.java" target="_blank" rel="noopener">EventProductRepository.java</a> — JPA <code>@Modifying</code> 조건부 UPDATE</li>
+      <li><a href="https://github.com/tjdxosla911/bottleneck-lab/blob/main/app/src/main/java/dev/m3/lab/event/application/service/TransactionalPlaceOrderService.java" target="_blank" rel="noopener">TransactionalPlaceOrderService.java</a> — Before: 트랜잭션 안의 결제 호출 + 읽고-빼고-덮어쓰기</li>
+      <li><a href="https://github.com/tjdxosla911/bottleneck-lab/blob/main/app/src/main/java/dev/m3/lab/event/application/service/GatedPlaceOrderService.java" target="_blank" rel="noopener">GatedPlaceOrderService.java</a> — After: 게이트 → 트랜잭션 밖 결제 → 원자적 확정, 실패 시 보상</li>
+      <li><a href="https://github.com/tjdxosla911/bottleneck-lab/blob/main/app/src/main/java/dev/m3/lab/event/adapter/out/redis/RedisStockGateAdapter.java" target="_blank" rel="noopener">RedisStockGateAdapter.java</a> — Redis Lua로 중복 확인 + 재고 차감을 원자적으로</li>
+      <li><a href="https://github.com/tjdxosla911/bottleneck-lab/blob/main/app/src/main/java/dev/m3/lab/event/adapter/out/persistence/EventProductJpaRepository.java" target="_blank" rel="noopener">EventProductJpaRepository.java</a> — JPA <code>@Modifying</code> 조건부 UPDATE</li>
+      <li><a href="https://github.com/tjdxosla911/bottleneck-lab/blob/main/app/src/main/java/dev/m3/lab/event/adapter/out/persistence/EventPersistenceAdapter.java" target="_blank" rel="noopener">EventPersistenceAdapter.java</a> — 도메인 ↔ JPA 매핑, 짧은 확정 트랜잭션</li>
     </ul>
   </section>
 </main>
