@@ -6,7 +6,7 @@ import dev.m3.lab.excel.application.port.out.SpreadsheetPort;
 import dev.m3.lab.excel.application.port.out.SpreadsheetPort.Sheet;
 import dev.m3.lab.excel.domain.ExportCondition;
 import dev.m3.lab.excel.domain.TaskRow;
-import dev.m3.lab.shared.Variant;
+import dev.m3.lab.global.variant.Variant;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
 

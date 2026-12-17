@@ -3,7 +3,7 @@ package dev.m3.lab.event.application.service;
 import dev.m3.lab.event.application.port.in.ViewProductUseCase;
 import dev.m3.lab.event.application.port.out.StockGatePort;
 import dev.m3.lab.event.domain.EventProduct;
-import dev.m3.lab.shared.Variant;
+import dev.m3.lab.global.variant.Variant;
 import org.springframework.stereotype.Service;
 
 /** AFTER: product info from the catalog cache, live stock from the gate. No DB on the hot path. */

@@ -13,6 +13,7 @@ import static com.tngtech.archunit.library.dependencies.SlicesRuleDefinition.sli
 /**
  * The architecture is enforced by tests, not by convention.
  * Each lab (event, excel) is a hexagon: domain <- application <- adapters.
+ * Everything shared (config, variant strategy, pool status, web helpers) lives in {@code global}.
  */
 class HexagonalArchitectureTest {
 
@@ -70,6 +71,21 @@ class HexagonalArchitectureTest {
     @Test
     void labs_are_independent() {
         slices().matching("dev.m3.lab.(event|excel)..").should().notDependOnEachOther().check(classes);
+    }
+
+    @Test
+    void global_does_not_depend_on_any_lab() {
+        noClasses().that().resideInAPackage("dev.m3.lab.global..")
+                .should().dependOnClassesThat().resideInAnyPackage("dev.m3.lab.event..", "dev.m3.lab.excel..")
+                .because("global holds what every lab shares; it must not know a lab")
+                .check(classes);
+    }
+
+    @Test
+    void only_the_pool_adapter_knows_hikari() {
+        noClasses().that().resideOutsideOfPackage("dev.m3.lab.global.adapter.out.pool..")
+                .should().dependOnClassesThat().resideInAPackage("com.zaxxer..")
+                .check(classes);
     }
 
     @Test

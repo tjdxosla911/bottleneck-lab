@@ -10,6 +10,7 @@ const USERS = parseInt(__ENV.USERS || '20');
 const DURATION = __ENV.DURATION || '90s';
 
 const heapMb = new Trend('jvm_heap_used_mb');
+const dbWaiting = new Trend('db_waiting');
 const probeMs = new Trend('probe_ms', true);
 const downloadMs = new Trend('download_ms', true);
 const downloadOk = new Counter('download_ok');
@@ -39,7 +40,7 @@ export function probe() {
 
 export function sample() {
   const res = http.get(`${BASE}/lab/excel/jvm`, { timeout: '5s', tags: { name: 'jvm' } });
-  if (res.status === 200) heapMb.add(res.json('heapUsedMb'));
+  if (res.status === 200) { heapMb.add(res.json('heapUsedMb')); dbWaiting.add(res.json('dbWaiting')); }
   sleep(0.5);
 }
 
@@ -55,6 +56,7 @@ export function handleSummary(data) {
     probeP50Ms: pick('probe_ms', 'p(50)'), probeP95Ms: pick('probe_ms', 'p(95)'), probeMaxMs: pick('probe_ms', 'max'),
     probeFail: m.probe_fail ? m.probe_fail.values.count : 0,
     heapPeakMb: pick('jvm_heap_used_mb', 'max'),
+    dbWaitingMax: pick('db_waiting', 'max'),
   };
   return { stdout: JSON.stringify(result, null, 2) + '\n', [`/results/excel-${VARIANT}-${USERS}.json`]: JSON.stringify(result, null, 2) };
 }

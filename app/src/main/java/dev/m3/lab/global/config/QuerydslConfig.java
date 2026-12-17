@@ -1,4 +1,4 @@
-package dev.m3.lab.config;
+package dev.m3.lab.global.config;
 
 import com.querydsl.jpa.impl.JPAQueryFactory;
 import jakarta.persistence.EntityManager;

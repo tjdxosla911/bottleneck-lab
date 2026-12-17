@@ -1,6 +1,6 @@
-package dev.m3.lab.shared.web;
+package dev.m3.lab.global.web;
 
-import dev.m3.lab.shared.Variant;
+import dev.m3.lab.global.variant.Variant;
 import org.springframework.core.convert.converter.Converter;
 import org.springframework.stereotype.Component;
 

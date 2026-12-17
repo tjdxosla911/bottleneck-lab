@@ -1,6 +1,6 @@
 package dev.m3.lab.event.application.port.out;
 
-import dev.m3.lab.shared.Variant;
+import dev.m3.lab.global.variant.Variant;
 
 public interface EventMaintenancePort {
 

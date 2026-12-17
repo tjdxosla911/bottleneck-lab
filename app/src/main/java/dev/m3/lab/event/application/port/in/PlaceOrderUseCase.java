@@ -1,6 +1,6 @@
 package dev.m3.lab.event.application.port.in;
 
-import dev.m3.lab.shared.VariantSpecific;
+import dev.m3.lab.global.variant.VariantSpecific;
 
 /**
  * Place one order for a limited event product.

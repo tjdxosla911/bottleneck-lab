@@ -21,7 +21,7 @@ use case, so the fix shows up as an adapter swap. See [ADR-0001](docs/adr/0001-h
 dev.m3.lab
 ├── event/    Lab 1  domain · application(port/in, port/out, service) · adapter(in/web, out/persistence|redis|payment|pool)
 ├── excel/    Lab 2  domain · application(port/in, port/out, service) · adapter(in/web, out/persistence|spreadsheet)
-├── shared/   Variant, VariantRegistry (strategy lookup), web helpers
+├── global/   config, variant (strategy lookup), web helpers, DB pool status (shared by both labs)
 └── site/     showcase pages reading bench/results
 ```
 

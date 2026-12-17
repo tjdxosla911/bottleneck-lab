@@ -52,7 +52,11 @@ Each lab (`event`, `excel`) is its own hexagon:
   `@Transactional`. Writing our own transaction port would add code without adding clarity here,
   and in Lab 1 the transaction boundary **is** the subject of the experiment (BEFORE holds a
   transaction across the payment call on purpose).
-- `Variant` lives in a small shared kernel (`dev.m3.lab.shared`), used by both labs.
+- Everything both labs share lives in `dev.m3.lab.global` (the usual place for shared code in Korean
+  Spring projects): `global/config` for bean wiring, `global/variant` for the strategy lookup,
+  `global/web` for web helpers, and the DB pool status as a small hexagon of its own
+  (`PoolStatusQuery` -> `ConnectionPoolPort` <- `HikariPoolAdapter`). Pool *settings* stay in
+  `application.yml`; only the adapter knows the pool is Hikari. `global` never depends on a lab.
 - The showcase site (`dev.m3.lab.site`) is a thin read model over benchmark files and is not a hexagon.
 
 ## Consequences

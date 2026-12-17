@@ -3,7 +3,7 @@ package dev.m3.lab.event.adapter.out.persistence;
 import dev.m3.lab.event.application.port.out.*;
 import dev.m3.lab.event.domain.EventProduct;
 import dev.m3.lab.event.domain.Order;
-import dev.m3.lab.shared.Variant;
+import dev.m3.lab.global.variant.Variant;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 

@@ -1,7 +1,7 @@
 package dev.m3.lab.excel.application.port.in;
 
 import dev.m3.lab.excel.domain.ExportCondition;
-import dev.m3.lab.shared.VariantSpecific;
+import dev.m3.lab.global.variant.VariantSpecific;
 
 import java.io.IOException;
 import java.io.OutputStream;

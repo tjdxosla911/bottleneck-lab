@@ -1,6 +1,6 @@
 package dev.m3.lab.event.domain;
 
-import dev.m3.lab.shared.Variant;
+import dev.m3.lab.global.variant.Variant;
 
 import java.util.Objects;
 

@@ -1,4 +1,4 @@
-package dev.m3.lab.shared;
+package dev.m3.lab.global.variant;
 
 import java.util.Locale;
 

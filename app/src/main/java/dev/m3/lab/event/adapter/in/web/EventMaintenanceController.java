@@ -2,9 +2,9 @@ package dev.m3.lab.event.adapter.in.web;
 
 import dev.m3.lab.event.application.port.in.ManageEventUseCase;
 import dev.m3.lab.event.application.port.in.ManageEventUseCase.EventStats;
-import dev.m3.lab.event.application.port.in.PoolStatusQuery;
-import dev.m3.lab.event.application.port.in.PoolStatusQuery.PoolStatus;
-import dev.m3.lab.shared.web.AdminTokenGuard;
+import dev.m3.lab.global.application.port.in.PoolStatusQuery;
+import dev.m3.lab.global.application.port.in.PoolStatusQuery.PoolStatus;
+import dev.m3.lab.global.web.AdminTokenGuard;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
