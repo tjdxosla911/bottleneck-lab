@@ -1,0 +1,39 @@
+name: lab
+services:
+  db:
+    image: postgres:17-alpine
+    container_name: lab-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: lab
+      POSTGRES_USER: lab
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+    volumes:
+      - db_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U lab"]
+      interval: 5s
+      retries: 20
+
+  redis:
+    image: redis:8-alpine
+    container_name: lab-redis
+    restart: unless-stopped
+
+  app:
+    build: ./app
+    container_name: lab-app
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_started
+    environment:
+      DB_PASSWORD: ${DB_PASSWORD}
+    mem_limit: 2g
+    ports:
+      - "127.0.0.1:8081:8080"
+
+volumes:
+  db_data:

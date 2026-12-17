@@ -1,0 +1,24 @@
+spring:
+  application:
+    name: lab
+  threads:
+    virtual:
+      enabled: true
+  datasource:
+    url: jdbc:postgresql://db:5432/lab
+    username: lab
+    password: ${DB_PASSWORD}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+  data:
+    redis:
+      host: redis
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,prometheus
+server:
+  forward-headers-strategy: framework
