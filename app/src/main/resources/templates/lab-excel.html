@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head('Lab 2. 출근 시간 엑셀 다운로드 병목 — Bottleneck Lab')}"></head>
+<body>
+<header th:replace="~{layout :: header}"></header>
+<main class="wrap">
+  <div class="hero">
+    <div class="eyebrow">Lab 2 · PMS 운영</div>
+    <h1>출근 시간 엑셀 다운로드가<br>시스템 전체를 멈추게 하던 문제</h1>
+    <p>엑셀을 받는 사람만 느린 게 아니라, 같은 시간에 다른 화면을 쓰던 사람까지 멈췄습니다.</p>
+  </div>
+
+  <section>
+    <h2>상황</h2>
+    <p>오전 9시, 부서별 업무 현황을 엑셀로 내려받는 요청이 한꺼번에 몰립니다.
+       부서당 약 4만 행. 이 시간대에 시스템 전체 응답이 느려지고, 일부는 오류로 끝났습니다.</p>
+    <p class="note">재현 환경: 가상 PMS 데이터 100만 건(10개 부서 × 20개 프로젝트), PostgreSQL 17, Spring Boot 4.2 / Java 25, 힙 최대 1.5GB.
+       실제 고객사 코드·데이터는 사용하지 않았습니다.</p>
+  </section>
+
+  <section>
+    <h2>원인</h2>
+    <div class="cmp">
+      <div>
+        <h4 class="bad">Before</h4>
+        <ul>
+          <li>조건에 맞는 엔티티 4만 개를 <b>List로 한 번에</b> 조회 (영속성 컨텍스트에 전부 적재)</li>
+          <li>행마다 연관 프로젝트를 지연 로딩 → <b>N+1 쿼리</b></li>
+          <li>XSSF로 <b>엑셀 전체를 힙에 만든 뒤</b> 전송 → 1건당 힙 약 800MB</li>
+          <li>동시 요청 수 제한 없음 → 힙 고갈, GC 폭주, 다른 요청까지 정지</li>
+        </ul>
+      </div>
+      <div>
+        <h4 class="good">After</h4>
+        <ul>
+          <li>QueryDSL <b>DTO 프로젝션</b> — 엔티티·영속성 컨텍스트 없이 필요한 컬럼만</li>
+          <li>JDBC fetch size 1,000으로 <b>스트리밍 조회</b> — 메모리에는 1,000행만</li>
+          <li><b>SXSSF</b> — 100행씩만 힙에 두고 나머지는 임시 파일로</li>
+          <li><b>세마포어로 동시 생성 4건 제한</b> — 나머지는 대기, 다른 화면은 영향 없음</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>결과 (k6 실측)</h2>
+    <p>N명이 동시에 다운로드를 누르는 동안, 다른 사용자들이 초당 5회 일반 화면(조회 API)을 사용하는 시나리오입니다.</p>
+    <div class="charts">
+      <div class="chart-box"><h4>다른 화면 응답시간 (중앙값, ms)</h4><canvas id="probeChart"></canvas></div>
+      <div class="chart-box"><h4>최대 힙 사용량 (MB)</h4><canvas id="heapChart"></canvas></div>
+    </div>
+    <div class="table-wrap" style="margin-top:16px">
+      <table>
+        <thead><tr><th>시나리오</th><th>다운로드 성공</th><th>다운로드 p95</th><th>다른 화면 p50</th><th>다른 화면 p95</th><th>다른 화면 실패</th><th>최대 힙</th></tr></thead>
+        <tbody>
+        <tr th:each="r : ${results}">
+          <td><span th:class="${r.variant == 'before'} ? 'bad' : 'good'" th:text="${r.variant == 'before'} ? 'Before' : 'After'"></span>
+              · <span th:text="${r.users}"></span>명</td>
+          <td th:text="${r.downloadOk} + ' / ' + ${r.users}"></td>
+          <td th:text="${r.downloadP95Ms != null} ? ${#numbers.formatDecimal(r.downloadP95Ms / 1000.0, 1, 1)} + '초' : '–'"></td>
+          <td th:text="${r.probeP50Ms != null} ? ${r.probeP50Ms} + 'ms' : '–'"></td>
+          <td th:text="${r.probeP95Ms != null} ? ${r.probeP95Ms} + 'ms' : '–'"></td>
+          <td th:text="${r.probeFail}"></td>
+          <td th:text="${r.heapPeakMb} + 'MB'"></td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note">각 측정은 앱을 재시작한 뒤 동일 조건에서 실행했습니다. 스크립트: <a href="https://github.com/tjdxosla911/bottleneck-lab/blob/main/bench/excel-rush.js" target="_blank" rel="noopener">bench/excel-rush.js</a></p>
+  </section>
+
+  <section>
+    <h2>직접 받아보기</h2>
+    <p>IT개발팀 · 진행중 업무 4만 행입니다.</p>
+    <a class="btn primary" th:href="@{/lab/excel/after}">After 방식으로 다운로드</a>
+    <a class="btn" th:href="@{/lab/excel/before}" onclick="return confirm('Before 방식은 서버 힙을 약 800MB 사용합니다. 계속할까요?')">Before 방식으로 다운로드</a>
+  </section>
+
+  <section>
+    <h2>코드</h2>
+    <ul>
+      <li><a href="https://github.com/tjdxosla911/bottleneck-lab/blob/main/app/src/main/java/dev/m3/lab/excel/BeforeExcelExporter.java" target="_blank" rel="noopener">BeforeExcelExporter.java</a> — 레거시 방식</li>
+      <li><a href="https://github.com/tjdxosla911/bottleneck-lab/blob/main/app/src/main/java/dev/m3/lab/excel/AfterExcelExporter.java" target="_blank" rel="noopener">AfterExcelExporter.java</a> — 스트리밍 + SXSSF</li>
+      <li><a href="https://github.com/tjdxosla911/bottleneck-lab/blob/main/app/src/main/java/dev/m3/lab/excel/TaskExportQuery.java" target="_blank" rel="noopener">TaskExportQuery.java</a> — QueryDSL 동적 조건 + DTO 프로젝션</li>
+      <li><a href="https://github.com/tjdxosla911/bottleneck-lab/blob/main/app/src/main/java/dev/m3/lab/excel/ExportGate.java" target="_blank" rel="noopener">ExportGate.java</a> — 동시 실행 제한</li>
+    </ul>
+  </section>
+</main>
+<footer th:replace="~{layout :: footer}"></footer>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+<script th:inline="javascript">
+  const results = /*[[${results}]]*/ [];
+  const users = [...new Set(results.map(r => r.users))];
+  const pick = (variant, key) => users.map(u => {
+    const r = results.find(x => x.users === u && x.variant === variant);
+    return r ? r[key] : null;
+  });
+  const labels = users.map(u => u + '명 동시');
+  const ds = key => [
+    { label: 'Before', data: pick('before', key), backgroundColor: '#dc2626' },
+    { label: 'After', data: pick('after', key), backgroundColor: '#059669' },
+  ];
+  const opts = { responsive: true, plugins: { legend: { position: 'bottom' } }, scales: { y: { beginAtZero: true } } };
+  new Chart(document.getElementById('probeChart'), { type: 'bar', data: { labels, datasets: ds('probeP50Ms') }, options: opts });
+  new Chart(document.getElementById('heapChart'), { type: 'bar', data: { labels, datasets: ds('heapPeakMb') }, options: opts });
+</script>
+</body>
+</html>

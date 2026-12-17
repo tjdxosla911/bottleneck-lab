@@ -1,16 +1,30 @@
 <!DOCTYPE html>
-<html lang="ko">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Sungtae — Bottleneck Engineering Lab</title>
-</head>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head('Sungtae — Bottleneck Lab')}"></head>
 <body>
-  <h1>병목을 찾아 없애는 개발자</h1>
-  <p>Before &amp; After로 증명합니다.</p>
-  <ul>
-    <li>Lab 1. 이벤트 오픈 순간 서버 다운</li>
-    <li>Lab 2. 출근 시간 엑셀 다운로드 병목</li>
-  </ul>
+<header th:replace="~{layout :: header}"></header>
+<main class="wrap">
+  <div class="hero">
+    <div class="eyebrow">Bottleneck Engineering Lab</div>
+    <h1>병목을 찾아 없애는 개발자</h1>
+    <p>현업에서 실제로 시스템을 멈추게 했던 병목을 그대로 재현하고,<br>
+       해결 전후(Before &amp; After)를 실측 수치로 보여줍니다.</p>
+  </div>
+
+  <div class="cards">
+    <a class="card" th:href="@{/labs/excel-rush}">
+      <span class="tag live">● 실측 완료</span>
+      <h3>Lab 2. 출근 시간 엑셀 다운로드</h3>
+      <p>PMS 운영 중 아침 9시마다 엑셀 다운로드가 몰리며 다른 화면까지 멈추던 문제.</p>
+      <div class="metric">동시 20명 · 다른 화면 응답 <span class="bad">20.8초</span> → <span class="good">12ms</span></div>
+    </a>
+    <div class="card">
+      <span class="tag">준비 중</span>
+      <h3>Lab 1. 이벤트 오픈 = 서버 다운</h3>
+      <p>커머스 이벤트 시작 순간 주문이 몰리며 서버가 내려가던 문제. 대기열·재고 원자 차감으로 해결 과정을 재현합니다.</p>
+    </div>
+  </div>
+</main>
+<footer th:replace="~{layout :: footer}"></footer>
 </body>
 </html>

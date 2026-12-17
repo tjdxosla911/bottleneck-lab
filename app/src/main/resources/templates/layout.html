@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head th:fragment="head(title)">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title th:text="${title}">Bottleneck Lab</title>
+  <link rel="stylesheet" th:href="@{/css/site.css}">
+</head>
+<body>
+<header class="top" th:fragment="header">
+  <div class="wrap">
+    <a class="brand" th:href="@{/}">Bottleneck Lab</a>
+    <nav>
+      <a th:href="@{/}">홈</a>
+      <a th:href="@{/labs/excel-rush}">Lab 2</a>
+      <a href="https://github.com/tjdxosla911/bottleneck-lab" target="_blank" rel="noopener">GitHub</a>
+    </nav>
+  </div>
+</header>
+<footer th:fragment="footer">
+  <div class="wrap">
+    Sungtae · Java/Spring 9년차 · 모든 수치는 이 서버에서 k6로 실측한 값입니다.
+    · <a href="https://github.com/tjdxosla911/bottleneck-lab" target="_blank" rel="noopener">소스 코드</a>
+  </div>
+</footer>
+</body>
+</html>

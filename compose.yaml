@@ -32,6 +32,8 @@ services:
     environment:
       DB_PASSWORD: ${DB_PASSWORD}
     mem_limit: 2g
+    volumes:
+      - ./bench/results:/results:ro
     ports:
       - "127.0.0.1:8081:8080"
       - "${LAN_IP:-127.0.0.1}:8081:8080"

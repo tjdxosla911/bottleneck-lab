@@ -10,5 +10,7 @@
   "probeP95Ms": 37,
   "probeMaxMs": 682,
   "probeFail": 0,
-  "heapPeakMb": 188
+  "heapPeakMb": 188,
+  "downloadOk": 20,
+  "downloadUnfinished": 0
 }
