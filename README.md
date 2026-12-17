@@ -6,6 +6,7 @@
 |---|---|---|
 | 1. 이벤트 오픈 | 재고 100개 상품에 1,000명 동시 주문 | 초과판매 900건 → 0건, 상품 페이지 p95 16초 → 8ms |
 | 2. 출근 시간 엑셀 | 20명 동시 4만 행 다운로드 | 다운로드 성공 0/20 → 20/20, 다른 화면 응답 10초 → 13ms |
+| 3. 인덱스가 있는데 왜 느린가 | 100만 건, 6가지 인덱스 오용 (EXPLAIN ANALYZE) | 함수 제거 178ms → 0.4ms, 커버링 인덱스 블록 12,597 → 98, 힌트 제거 149ms → 71ms |
 
 ## Stack
 
@@ -20,6 +21,7 @@ use case, so the fix shows up as an adapter swap. See [ADR-0001](docs/adr/0001-h
 ```
 dev.m3.lab
 ├── event/    Lab 1  domain · application(port/in, port/out, service) · adapter(in/web, out/persistence|redis|payment|pool)
+├── query/    Lab 3  domain(cases) · application(compare, median policy) · adapter(in/web, out/persistence: EXPLAIN)
 ├── excel/    Lab 2  domain · application(port/in, port/out, service) · adapter(in/web, out/persistence|spreadsheet)
 ├── global/   config, variant (strategy lookup), web helpers, DB pool status (shared by both labs)
 └── site/     showcase pages reading bench/results
@@ -34,6 +36,7 @@ cp .env.example .env            # set DB_PASSWORD, LAB_ADMIN_TOKEN
 docker compose up -d --build    # http://localhost:8081
 bench/run-event.sh before 1000  # Lab 1
 bench/run-excel.sh after 20     # Lab 2
+bench/run-query.sh              # Lab 3
 ```
 
 All data is generated. No client code or data is used.

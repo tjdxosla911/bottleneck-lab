@@ -1,0 +1,290 @@
+{
+  "lab": "query-cases",
+  "at": "2026-12-17T14:29:26+00:00",
+  "cases": [
+    {
+      "queryCase": {
+        "id": "function-on-column",
+        "title": "인덱스 컬럼에 함수를 씌움",
+        "symptom": "\"특정 시간대에 수정된 업무\" 조회가 인덱스가 있는데도 느림",
+        "cause": "to_char(updated_at)는 인덱스에 저장된 값이 아니다. DB는 100만 행 모두에 함수를 적용해 본 뒤에야 비교할 수 있다.",
+        "fix": "컬럼은 그대로 두고, 비교 값을 범위로 바꾼다 (>= 시작 AND < 끝).",
+        "before": {
+          "sql": "SELECT id, name, updated_at FROM task WHERE to_char(updated_at, 'YYYY-MM-DD HH24') = '2026-11-20 14'",
+          "withoutIndexes": [],
+          "forceIndex": false
+        },
+        "after": {
+          "sql": "SELECT id, name, updated_at FROM task WHERE updated_at >= TIMESTAMP '2026-11-20 14:00' AND updated_at < TIMESTAMP '2026-11-20 15:00'",
+          "withoutIndexes": [],
+          "forceIndex": false
+        }
+      },
+      "before": {
+        "executionMs": 178.187,
+        "planningMs": 0.053,
+        "scans": [
+          "Seq Scan on task"
+        ],
+        "rows": 1380,
+        "sharedHit": 15199,
+        "sharedRead": 0,
+        "planLines": [
+          "Gather  (rows=1380, 178.12 ms)",
+          "  -> Seq Scan on task  (rows=460, 169.82 ms)"
+        ]
+      },
+      "after": {
+        "executionMs": 0.404,
+        "planningMs": 0.062,
+        "scans": [
+          "Bitmap Heap Scan on task",
+          "Bitmap Index Scan using idx_task_updated_at"
+        ],
+        "rows": 1380,
+        "sharedHit": 48,
+        "sharedRead": 0,
+        "planLines": [
+          "Bitmap Heap Scan on task  (rows=1380, 0.31 ms)",
+          "  -> Bitmap Index Scan using idx_task_updated_at  (rows=1380, 0.07 ms)"
+        ]
+      }
+    },
+    {
+      "queryCase": {
+        "id": "cast-on-column",
+        "title": "인덱스 컬럼을 형변환함",
+        "symptom": "업무 번호로 한 건 찾는 화면이 0.1초 넘게 걸림",
+        "cause": "파라미터를 문자열로 받아 컬럼 쪽을 CAST 하면, 기본키 인덱스를 쓸 수 없어 전체를 읽는다. Oracle·MySQL에서는 타입이 다를 때 DB가 몰래(묵시적으로) 컬럼을 변환해 같은 일이 생긴다.",
+        "fix": "컬럼이 아니라 파라미터의 타입을 컬럼에 맞춘다.",
+        "before": {
+          "sql": "SELECT * FROM task WHERE CAST(id AS TEXT) = '777777'",
+          "withoutIndexes": [],
+          "forceIndex": false
+        },
+        "after": {
+          "sql": "SELECT * FROM task WHERE id = 777777",
+          "withoutIndexes": [],
+          "forceIndex": false
+        }
+      },
+      "before": {
+        "executionMs": 55.671,
+        "planningMs": 0.053,
+        "scans": [
+          "Seq Scan on task"
+        ],
+        "rows": 1,
+        "sharedHit": 15199,
+        "sharedRead": 0,
+        "planLines": [
+          "Gather  (rows=1, 55.66 ms)",
+          "  -> Seq Scan on task  (rows=0, 47.52 ms)"
+        ]
+      },
+      "after": {
+        "executionMs": 0.044,
+        "planningMs": 0.058,
+        "scans": [
+          "Index Scan using task_pkey"
+        ],
+        "rows": 1,
+        "sharedHit": 4,
+        "sharedRead": 0,
+        "planLines": [
+          "Index Scan using task_pkey  (rows=1, 0.02 ms)"
+        ]
+      }
+    },
+    {
+      "queryCase": {
+        "id": "leading-wildcard",
+        "title": "LIKE '%검색어%' (앞에 와일드카드)",
+        "symptom": "작업명 검색이 항상 느림",
+        "cause": "B-Tree 인덱스는 앞글자부터 정렬되어 있다. 앞이 '%'이면 어디서부터 찾을지 알 수 없어 전체를 읽는다.",
+        "fix": "업무 협의로 \"작업 번호로 시작\" 검색으로 바꾸고 접두 검색용 인덱스(varchar_pattern_ops)를 탄다. 중간 일치가 꼭 필요하면 pg_trgm 같은 전문 검색 인덱스를 쓴다.",
+        "before": {
+          "sql": "SELECT id, name FROM task WHERE name LIKE '%777777%'",
+          "withoutIndexes": [],
+          "forceIndex": false
+        },
+        "after": {
+          "sql": "SELECT id, name FROM task WHERE name LIKE '작업 777777 %'",
+          "withoutIndexes": [],
+          "forceIndex": false
+        }
+      },
+      "before": {
+        "executionMs": 55.948,
+        "planningMs": 0.105,
+        "scans": [
+          "Seq Scan on task"
+        ],
+        "rows": 1,
+        "sharedHit": 15199,
+        "sharedRead": 0,
+        "planLines": [
+          "Gather  (rows=1, 55.94 ms)",
+          "  -> Seq Scan on task  (rows=0, 47.87 ms)"
+        ]
+      },
+      "after": {
+        "executionMs": 0.047,
+        "planningMs": 0.168,
+        "scans": [
+          "Index Scan using idx_task_name_pattern"
+        ],
+        "rows": 1,
+        "sharedHit": 4,
+        "sharedRead": 0,
+        "planLines": [
+          "Index Scan using idx_task_name_pattern  (rows=1, 0.03 ms)"
+        ]
+      }
+    },
+    {
+      "queryCase": {
+        "id": "missing-leading-column",
+        "title": "복합 인덱스의 선두 컬럼이 조건에 없음",
+        "symptom": "(project_id, status) 인덱스가 있는데 \"상태 + 종료일\" 조회는 느림",
+        "cause": "복합 인덱스는 첫 컬럼 순으로 정렬된다. project_id 조건 없이 status만 주면 인덱스의 정렬을 이용할 수 없다.",
+        "fix": "실제 조회 패턴(상태 + 기간)에 맞는 순서로 인덱스를 만든다: (status, planned_end).",
+        "before": {
+          "sql": "SELECT id, project_id, name, planned_end FROM task WHERE status = 'HOLD' AND planned_end BETWEEN DATE '2026-03-01' AND DATE '2026-03-07'",
+          "withoutIndexes": [
+            "idx_task_status_end"
+          ],
+          "forceIndex": false
+        },
+        "after": {
+          "sql": "SELECT id, project_id, name, planned_end FROM task WHERE status = 'HOLD' AND planned_end BETWEEN DATE '2026-03-01' AND DATE '2026-03-07'",
+          "withoutIndexes": [],
+          "forceIndex": false
+        }
+      },
+      "before": {
+        "executionMs": 38.25,
+        "planningMs": 0.127,
+        "scans": [
+          "Seq Scan on task"
+        ],
+        "rows": 5336,
+        "sharedHit": 15199,
+        "sharedRead": 0,
+        "planLines": [
+          "Gather  (rows=5336, 38.05 ms)",
+          "  -> Seq Scan on task  (rows=1779, 29.82 ms)"
+        ]
+      },
+      "after": {
+        "executionMs": 2.268,
+        "planningMs": 0.075,
+        "scans": [
+          "Bitmap Heap Scan on task",
+          "Bitmap Index Scan using idx_task_status_end"
+        ],
+        "rows": 5336,
+        "sharedHit": 1002,
+        "sharedRead": 0,
+        "planLines": [
+          "Bitmap Heap Scan on task  (rows=5336, 2.01 ms)",
+          "  -> Bitmap Index Scan using idx_task_status_end  (rows=5336, 0.42 ms)"
+        ]
+      }
+    },
+    {
+      "queryCase": {
+        "id": "select-star",
+        "title": "SELECT * 대신 필요한 컬럼만 (커버링 인덱스)",
+        "symptom": "담당자별 업무 현황 조회가 데이터가 늘수록 느려짐",
+        "cause": "SELECT * 이면 인덱스로 행 위치를 찾은 뒤 테이블에서 행 전체를 다시 읽어야 한다 (행마다 테이블 접근).",
+        "fix": "화면에 필요한 컬럼만 조회하고, 그 컬럼을 전부 인덱스에 포함(INCLUDE)해 테이블을 아예 읽지 않는다 (Index Only Scan). 한 컬럼이라도 빠지면 효과가 없다: 처음 만든 인덱스는 id를 빠뜨려 실패했고, V6에서 id를 넣어 다시 만들었다.",
+        "before": {
+          "sql": "SELECT * FROM task WHERE assignee = '김민준'",
+          "withoutIndexes": [],
+          "forceIndex": false
+        },
+        "after": {
+          "sql": "SELECT id, status, progress, planned_end FROM task WHERE assignee = '김민준'",
+          "withoutIndexes": [],
+          "forceIndex": false
+        }
+      },
+      "before": {
+        "executionMs": 11.875,
+        "planningMs": 0.079,
+        "scans": [
+          "Bitmap Heap Scan on task",
+          "Bitmap Index Scan using idx_task_assignee_cover"
+        ],
+        "rows": 12500,
+        "sharedHit": 12597,
+        "sharedRead": 0,
+        "planLines": [
+          "Bitmap Heap Scan on task  (rows=12500, 11.29 ms)",
+          "  -> Bitmap Index Scan using idx_task_assignee_cover  (rows=12500, 2.20 ms)"
+        ]
+      },
+      "after": {
+        "executionMs": 2.156,
+        "planningMs": 0.093,
+        "scans": [
+          "Index Only Scan using idx_task_assignee_cover"
+        ],
+        "rows": 12500,
+        "sharedHit": 98,
+        "sharedRead": 0,
+        "planLines": [
+          "Index Only Scan using idx_task_assignee_cover  (rows=12500, 1.68 ms)"
+        ]
+      }
+    },
+    {
+      "queryCase": {
+        "id": "index-hint",
+        "title": "인덱스 힌트로 강제했더니 더 느려짐",
+        "symptom": "\"인덱스를 안 탄다\"며 인덱스를 강제했더니 오히려 2배 느려짐",
+        "cause": "진행중 업무는 전체의 40%다. 인덱스를 강제하면 40만 행을 한 건씩 찾아가며 같은 페이지를 수십 번 다시 읽는다. 옵티마이저가 고른 비트맵 스캔은 인덱스로 읽을 페이지만 추린 뒤 각 페이지를 한 번씩만 읽는다.",
+        "fix": "힌트를 빼고 옵티마이저에 맡긴다. 많이 가져오는 화면이면 조회 범위(페이징·기간)를 줄이는 쪽을 먼저 본다.",
+        "before": {
+          "sql": "SELECT id, name FROM task WHERE status = 'IN_PROGRESS'",
+          "withoutIndexes": [],
+          "forceIndex": true
+        },
+        "after": {
+          "sql": "SELECT id, name FROM task WHERE status = 'IN_PROGRESS'",
+          "withoutIndexes": [],
+          "forceIndex": false
+        }
+      },
+      "before": {
+        "executionMs": 148.882,
+        "planningMs": 0.066,
+        "scans": [
+          "Index Scan using idx_task_status_end"
+        ],
+        "rows": 400000,
+        "sharedHit": 281987,
+        "sharedRead": 0,
+        "planLines": [
+          "Index Scan using idx_task_status_end  (rows=400000, 135.53 ms)"
+        ]
+      },
+      "after": {
+        "executionMs": 70.762,
+        "planningMs": 0.094,
+        "scans": [
+          "Bitmap Heap Scan on task",
+          "Bitmap Index Scan using idx_task_status_end"
+        ],
+        "rows": 400000,
+        "sharedHit": 7680,
+        "sharedRead": 0,
+        "planLines": [
+          "Bitmap Heap Scan on task  (rows=400000, 58.14 ms)",
+          "  -> Bitmap Index Scan using idx_task_status_end  (rows=400000, 13.68 ms)"
+        ]
+      }
+    }
+  ]
+}

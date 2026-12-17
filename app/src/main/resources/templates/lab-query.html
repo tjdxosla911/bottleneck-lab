@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head('Lab 3. 인덱스가 있는데 왜 느린가 — Bottleneck Lab')}"></head>
+<body>
+<header th:replace="~{layout :: header}"></header>
+<main class="wrap">
+  <div class="hero">
+    <div class="eyebrow">Lab 3 · SQL 튜닝</div>
+    <h1>인덱스가 있는데<br>왜 느린가</h1>
+    <p>"인덱스 만들었는데 어떤 쿼리는 빠르고 어떤 쿼리는 무시한다." 실무에서 가장 자주 만나는 6가지 원인을
+       같은 100만 건 테이블에서 실행계획(EXPLAIN ANALYZE)으로 비교했습니다.</p>
+  </div>
+
+  <section>
+    <h2>요약</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>사례</th><th>Before</th><th>After</th><th>개선</th><th>읽은 블록</th></tr></thead>
+        <tbody>
+        <tr th:each="c : ${run.cases}">
+          <td><a th:href="'#' + ${c.queryCase.id}" th:text="${c.queryCase.title}"></a></td>
+          <td class="bad" th:text="${#numbers.formatDecimal(c.before.executionMs, 1, 2)} + 'ms'"></td>
+          <td class="good" th:text="${#numbers.formatDecimal(c.after.executionMs, 1, 2)} + 'ms'"></td>
+          <td th:text="${#numbers.formatDecimal(c.before.executionMs / c.after.executionMs, 1, 1)} + '배'"></td>
+          <td th:text="${#numbers.formatInteger(c.before.sharedHit + c.before.sharedRead, 1, 'COMMA')} + ' → ' + ${#numbers.formatInteger(c.after.sharedHit + c.after.sharedRead, 1, 'COMMA')}"></td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note">각 쿼리를 1회 예열한 뒤 5회 실행한 중앙값입니다. 데이터가 메모리 캐시에 올라간 상태라 디스크 I/O가 끼는 운영 환경에서는 차이가 더 커집니다.
+      "인덱스가 없던 상황"은 트랜잭션 안에서 인덱스를 지우고 측정한 뒤 롤백해 재현했습니다 (PostgreSQL은 DDL도 롤백됩니다).
+      <span th:if="${run.at}" th:text="'측정 시각: ' + ${run.at}"></span></p>
+  </section>
+
+  <section>
+    <h2>사례별 실행계획</h2>
+    <div class="case" th:each="c : ${run.cases}" th:id="${c.queryCase.id}">
+      <h3 th:text="${c.queryCase.title}"></h3>
+      <p class="sym" th:text="'증상: ' + ${c.queryCase.symptom}"></p>
+      <p><b>원인</b> <span th:text="${c.queryCase.cause}"></span></p>
+      <p><b>해결</b> <span th:text="${c.queryCase.fix}"></span></p>
+      <div class="sql">
+        <div class="b">
+          <b class="bad">Before</b>
+          <code th:text="${c.queryCase.before.sql}"></code>
+          <div class="m" th:text="${#strings.listJoin(c.before.scans, ' + ')}"></div>
+        </div>
+        <div class="a">
+          <b class="good">After</b>
+          <code th:text="${c.queryCase.after.sql}"></code>
+          <div class="m" th:text="${#strings.listJoin(c.after.scans, ' + ')}"></div>
+        </div>
+      </div>
+      <div class="bars" th:with="max=${c.before.executionMs > c.after.executionMs ? c.before.executionMs : c.after.executionMs}">
+        <div class="bar"><span>Before</span><i th:style="'background:#dc2626;width:' + ${c.before.executionMs / max * 70} + '%'"></i>
+          <b th:text="${#numbers.formatDecimal(c.before.executionMs, 1, 2)} + 'ms'"></b></div>
+        <div class="bar"><span>After</span><i th:style="'background:#059669;width:' + ${c.after.executionMs / max * 70} + '%'"></i>
+          <b th:text="${#numbers.formatDecimal(c.after.executionMs, 1, 2)} + 'ms'"></b></div>
+      </div>
+      <details>
+        <summary>실행계획 보기</summary>
+        <pre th:text="'-- Before&#10;' + ${#strings.listJoin(c.before.planLines, '&#10;')} + '&#10;&#10;-- After&#10;' + ${#strings.listJoin(c.after.planLines, '&#10;')}"></pre>
+      </details>
+    </div>
+  </section>
+
+  <section>
+    <h2>코드</h2>
+    <ul>
+      <li><a href="https://github.com/tjdxosla911/bottleneck-lab/blob/main/app/src/main/java/dev/m3/lab/query/domain/QueryCases.java" target="_blank" rel="noopener">QueryCases.java</a> — 6가지 사례 정의</li>
+      <li><a href="https://github.com/tjdxosla911/bottleneck-lab/blob/main/app/src/main/java/dev/m3/lab/query/adapter/out/persistence/PostgresExplainAdapter.java" target="_blank" rel="noopener">PostgresExplainAdapter.java</a> — EXPLAIN ANALYZE 실행·롤백</li>
+      <li><a href="https://github.com/tjdxosla911/bottleneck-lab/blob/main/app/src/main/java/dev/m3/lab/query/application/service/QueryComparisonService.java" target="_blank" rel="noopener">QueryComparisonService.java</a> — 예열 + 중앙값 측정 정책</li>
+      <li><a href="https://github.com/tjdxosla911/bottleneck-lab/blob/main/app/src/main/resources/db/migration/V6__covering_index_with_id.sql" target="_blank" rel="noopener">V6__covering_index_with_id.sql</a> — 커버링 인덱스 실수와 수정</li>
+    </ul>
+  </section>
+</main>
+<footer th:replace="~{layout :: footer}"></footer>
+</body>
+</html>

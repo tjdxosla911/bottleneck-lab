@@ -46,3 +46,18 @@ footer { padding:32px 0 48px; color:var(--muted); font-size:14px; border-top:1px
   header.top nav a { margin-left:12px; }
 }
 .code{background:#0f172a;color:#e2e8f0;padding:12px 14px;border-radius:8px;overflow-x:auto;font-size:14px}
+.case{border:1px solid var(--line);border-radius:12px;padding:20px;margin:16px 0}
+.case h3{margin:0 0 6px;font-size:19px}
+.case .sym{color:var(--muted);margin:0 0 12px}
+.sql{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0}
+.sql > div{border-radius:8px;padding:12px;font-size:13.5px}
+.sql .b{background:#fdeced}.sql .a{background:#e7f6ee}
+.sql code{display:block;white-space:pre-wrap;word-break:break-word;font-size:13px;margin:6px 0}
+.sql .m{font-size:13px;color:#374151}
+.bars{margin:6px 0}
+.bar{display:flex;align-items:center;gap:8px;font-size:13px;margin:3px 0}
+.bar span:first-child{width:52px;color:var(--muted)}
+.bar i{display:block;height:12px;border-radius:3px;min-width:2px}
+details{font-size:13px;color:#374151;margin-top:8px}
+details pre{background:#f9fafb;border:1px solid var(--line);padding:10px;border-radius:8px;overflow-x:auto}
+@media (max-width:640px){.sql{grid-template-columns:1fr}}

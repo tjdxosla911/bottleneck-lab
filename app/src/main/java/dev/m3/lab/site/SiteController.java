@@ -40,6 +40,12 @@ public class SiteController {
         return "lab-excel";
     }
 
+    @GetMapping("/labs/index-misuse")
+    public String indexMisuse(Model model) {
+        model.addAttribute("run", benchResults.loadSingle("query-cases"));
+        return "lab-query";
+    }
+
     @GetMapping("/architecture")
     public String architecture() {
         return "architecture";

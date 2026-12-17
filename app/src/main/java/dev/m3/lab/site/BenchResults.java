@@ -29,6 +29,16 @@ public class BenchResults {
         this.mapper = mapper;
     }
 
+    /** A lab that writes one file holding the whole run (e.g. Lab 3 query cases). */
+    @SuppressWarnings("unchecked")
+    public Map<String, Object> loadSingle(String lab) {
+        Path file = dir.resolve(lab + ".json");
+        if (!Files.isRegularFile(file)) {
+            return Map.of();
+        }
+        return (Map<String, Object>) mapper.readValue(file.toFile(), Map.class);
+    }
+
     public List<BenchRun> load(String lab) {
         return load(lab, BenchRun.class, BenchRun::lab, BenchRun::users, BenchRun::variant);
     }

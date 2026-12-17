@@ -26,6 +26,12 @@
       <div class="metric" th:if="${excel.before != null and excel.after != null}">동시 20명 · 다른 화면 응답
         <span class="bad" th:text="${#numbers.formatDecimal(excel.before.probeP50Ms / 1000.0, 1, 1)} + '초'"></span> → <span class="good" th:text="${excel.after.probeP50Ms} + 'ms'"></span></div>
     </a>
+    <a class="card" th:href="@{/labs/index-misuse}">
+      <span class="tag live">● 실측 완료</span>
+      <h3>Lab 3. 인덱스가 있는데 왜 느린가</h3>
+      <p>함수·형변환·LIKE·복합 인덱스 순서·SELECT *·힌트 남용. 실무에서 가장 자주 만나는 6가지를 실행계획으로 비교.</p>
+      <div class="metric">함수 제거 <span class="bad">178ms</span> → <span class="good">0.4ms</span></div>
+    </a>
   </div>
 </main>
 <footer th:replace="~{layout :: footer}"></footer>

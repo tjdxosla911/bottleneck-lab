@@ -36,6 +36,11 @@ class HexagonalArchitectureTest {
         hexagon("excel");
     }
 
+    @Test
+    void query_lab_is_hexagonal() {
+        hexagon("query");
+    }
+
     private static void hexagon(String lab) {
         String base = "dev.m3.lab." + lab;
         onionArchitecture()
@@ -70,13 +75,13 @@ class HexagonalArchitectureTest {
 
     @Test
     void labs_are_independent() {
-        slices().matching("dev.m3.lab.(event|excel)..").should().notDependOnEachOther().check(classes);
+        slices().matching("dev.m3.lab.(event|excel|query)..").should().notDependOnEachOther().check(classes);
     }
 
     @Test
     void global_does_not_depend_on_any_lab() {
         noClasses().that().resideInAPackage("dev.m3.lab.global..")
-                .should().dependOnClassesThat().resideInAnyPackage("dev.m3.lab.event..", "dev.m3.lab.excel..")
+                .should().dependOnClassesThat().resideInAnyPackage("dev.m3.lab.event..", "dev.m3.lab.excel..", "dev.m3.lab.query..")
                 .because("global holds what every lab shares; it must not know a lab")
                 .check(classes);
     }
