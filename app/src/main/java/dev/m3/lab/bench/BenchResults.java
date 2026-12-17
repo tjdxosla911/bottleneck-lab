@@ -9,6 +9,9 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
+import java.util.function.Function;
+import java.util.function.ToIntFunction;
 import java.util.stream.Stream;
 
 /**
@@ -27,15 +30,21 @@ public class BenchResults {
     }
 
     public List<BenchRun> load(String lab) {
+        return load(lab, BenchRun.class, BenchRun::lab, BenchRun::users, BenchRun::variant);
+    }
+
+    public <T> List<T> load(String lab, Class<T> type, Function<T, String> labOf,
+                            ToIntFunction<T> usersOf, Function<T, String> variantOf) {
         if (!Files.isDirectory(dir)) {
             return List.of();
         }
         try (Stream<Path> files = Files.list(dir)) {
             return files.filter(p -> p.getFileName().toString().endsWith(".json"))
-                    .map(p -> mapper.readValue(p.toFile(), BenchRun.class))
-                    .filter(r -> lab.equals(r.lab()))
-                    .sorted(Comparator.comparingInt(BenchRun::users)
-                            .thenComparing(r -> "before".equals(r.variant()) ? 0 : 1))
+                    .map(p -> mapper.readValue(p.toFile(), Map.class))
+                    .filter(m -> lab.equals(m.get("lab")))
+                    .map(m -> mapper.convertValue(m, type))
+                    .sorted(Comparator.comparingInt(usersOf)
+                            .thenComparing(r -> "before".equals(variantOf.apply(r)) ? 0 : 1))
                     .toList();
         } catch (IOException e) {
             return List.of();

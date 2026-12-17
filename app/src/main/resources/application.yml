@@ -8,6 +8,9 @@ spring:
     url: jdbc:postgresql://db:5432/lab
     username: lab
     password: ${DB_PASSWORD}
+    hikari:
+      maximum-pool-size: 10
+      connection-timeout: 30000
   jpa:
     open-in-view: false
     hibernate:
@@ -26,6 +29,9 @@ management:
 server:
   forward-headers-strategy: framework
 lab:
+  admin-token: ${LAB_ADMIN_TOKEN:}
+  event:
+    payment-latency-ms: 200
   excel:
     max-concurrent: 4
     wait-seconds: 60

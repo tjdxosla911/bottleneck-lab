@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head('Lab 1. 이벤트 오픈 = 서버 다운 — Bottleneck Lab')}"></head>
+<body>
+<header th:replace="~{layout :: header}"></header>
+<main class="wrap">
+  <div class="hero">
+    <div class="eyebrow">Lab 1 · 커머스</div>
+    <h1>이벤트가 열리는 순간<br>사이트가 멈추고, 재고보다 많이 팔리던 문제</h1>
+    <p>느려지는 것보다 더 큰 문제는 돈이었습니다. 팔 수 없는 주문을 받아버리면 전부 환불과 클레임이 됩니다.</p>
+  </div>
+
+  <section>
+    <h2>상황</h2>
+    <p>재고 100개 한정 상품. 이벤트 오픈 시각에 1,000명이 동시에 주문 버튼을 누릅니다.
+       같은 시간 다른 방문자들은 초당 20회씩 상품 상세 페이지를 엽니다.</p>
+    <p class="note">재현 환경: Spring Boot 4.2 / Java 25 (Virtual Thread), PostgreSQL 17, Redis 8, DB 커넥션 풀 10개,
+       외부 결제(PG) 승인 응답 200ms 가정. 실제 결제는 발생하지 않습니다.</p>
+  </section>
+
+  <section>
+    <h2>원인</h2>
+    <div class="cmp">
+      <div>
+        <h4 class="bad">Before</h4>
+        <ul>
+          <li>재고 조회 → <b>PG 결제 호출</b> → 재고 차감이 <b>하나의 트랜잭션</b> 안에 있음</li>
+          <li>요청마다 결제 응답(200ms)을 기다리는 동안 <b>DB 커넥션을 점유</b> → 풀 10개가 즉시 고갈</li>
+          <li>상품 페이지도 같은 풀을 쓰므로 <b>구경만 하는 사람까지 멈춤</b></li>
+          <li>재고를 읽고 메모리에서 빼서 저장 → 동시 요청끼리 덮어쓰는 <b>Lost Update → 초과판매</b></li>
+          <li>같은 사람의 중복 주문을 막지 않음</li>
+        </ul>
+      </div>
+      <div>
+        <h4 class="good">After</h4>
+        <ul>
+          <li><b>Redis Lua 스크립트</b>로 중복 확인 + 재고 차감을 원자적으로 처리 → 100명만 통과, 900명은 즉시 품절 응답</li>
+          <li>결제 호출을 <b>트랜잭션 밖으로</b> 분리 → 커넥션은 짧은 INSERT/UPDATE 동안만 사용</li>
+          <li>DB에서는 <b>조건부 UPDATE</b>(<code>stock &gt; 0</code>)로 한 번 더 검증 — 최종 정합성 보장</li>
+          <li>결제·DB 실패 시 Redis 재고를 되돌리는 <b>보상 처리</b></li>
+          <li>상품 정보는 캐시, 재고 수량은 Redis에서 읽어 <b>페이지가 DB를 거치지 않음</b></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>결과 (k6 실측)</h2>
+    <div class="charts">
+      <div class="chart-box"><h4>초과판매 (건)</h4><canvas id="oversoldChart"></canvas></div>
+      <div class="chart-box"><h4>상품 페이지 응답 p95 (ms)</h4><canvas id="pageChart"></canvas></div>
+    </div>
+    <div class="table-wrap" style="margin-top:16px">
+      <table>
+        <thead><tr><th>시나리오</th><th>재고</th><th>주문 성공</th><th>초과판매</th><th>주문 p95</th><th>상품 페이지 p95</th><th>커넥션 대기 최대</th></tr></thead>
+        <tbody>
+        <tr th:each="r : ${results}">
+          <td><span th:class="${r.variant == 'before'} ? 'bad' : 'good'" th:text="${r.variant == 'before'} ? 'Before' : 'After'"></span>
+              · <span th:text="${#numbers.formatInteger(r.users, 1, 'COMMA')}"></span>명</td>
+          <td th:text="${r.stock}"></td>
+          <td th:text="${r.ordersInDb}"></td>
+          <td th:class="${r.oversold > 0} ? 'bad' : 'good'" th:text="${r.oversold}"></td>
+          <td th:text="${#numbers.formatDecimal(r.orderP95Ms / 1000.0, 1, 2)} + '초'"></td>
+          <td th:text="${r.pageP95Ms >= 1000} ? ${#numbers.formatDecimal(r.pageP95Ms / 1000.0, 1, 1)} + '초' : ${r.pageP95Ms} + 'ms'"></td>
+          <td th:text="${r.dbWaitingMax}"></td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+    <p th:each="r : ${results}" th:if="${r.variant == 'before' and r.oversold > 0}">
+      Before에서 초과판매된 <b class="bad" th:text="${r.oversold} + '건'"></b>은 상품가 99,000원 기준
+      <b class="bad" th:text="${#numbers.formatInteger(r.oversold * 99000, 1, 'COMMA')} + '원'"></b> 규모의 환불·클레임 대상입니다.
+    </p>
+    <p class="note">각 측정은 앱 재시작 + 재고 초기화 후 동일 조건에서 실행했습니다.
+      스크립트: <a href="https://github.com/tjdxosla911/bottleneck-lab/blob/main/bench/event-open.js" target="_blank" rel="noopener">bench/event-open.js</a></p>
+  </section>
+
+  <section>
+    <h2>코드</h2>
+    <ul>
+      <li><a href="https://github.com/tjdxosla911/bottleneck-lab/blob/main/app/src/main/java/dev/m3/lab/event/BeforeOrderService.java" target="_blank" rel="noopener">BeforeOrderService.java</a> — 트랜잭션 안의 결제 호출 + Lost Update</li>
+      <li><a href="https://github.com/tjdxosla911/bottleneck-lab/blob/main/app/src/main/java/dev/m3/lab/event/StockGate.java" target="_blank" rel="noopener">StockGate.java</a> — Redis Lua 원자 재고 차감</li>
+      <li><a href="https://github.com/tjdxosla911/bottleneck-lab/blob/main/app/src/main/java/dev/m3/lab/event/AfterOrderService.java" target="_blank" rel="noopener">AfterOrderService.java</a> — 결제 분리, 조건부 UPDATE, 보상 처리</li>
+      <li><a href="https://github.com/tjdxosla911/bottleneck-lab/blob/main/app/src/main/java/dev/m3/lab/event/EventProductRepository.java" target="_blank" rel="noopener">EventProductRepository.java</a> — JPA <code>@Modifying</code> 조건부 UPDATE</li>
+    </ul>
+  </section>
+</main>
+<footer th:replace="~{layout :: footer}"></footer>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+<script th:inline="javascript">
+  const results = /*[[${results}]]*/ [];
+  const users = [...new Set(results.map(r => r.users))];
+  const pick = (variant, key) => users.map(u => {
+    const r = results.find(x => x.users === u && x.variant === variant);
+    return r ? r[key] : null;
+  });
+  const labels = users.map(u => u.toLocaleString() + '명 동시');
+  const ds = key => [
+    { label: 'Before', data: pick('before', key), backgroundColor: '#dc2626' },
+    { label: 'After', data: pick('after', key), backgroundColor: '#059669' },
+  ];
+  const opts = { responsive: true, plugins: { legend: { position: 'bottom' } }, scales: { y: { beginAtZero: true } } };
+  new Chart(document.getElementById('oversoldChart'), { type: 'bar', data: { labels, datasets: ds('oversold') }, options: opts });
+  new Chart(document.getElementById('pageChart'), { type: 'bar', data: { labels, datasets: ds('pageP95Ms') }, options: opts });
+</script>
+</body>
+</html>

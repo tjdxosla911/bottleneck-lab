@@ -1,0 +1,21 @@
+{
+  "lab": "event-open",
+  "variant": "after",
+  "users": 1000,
+  "at": "2026-12-17T12:07:23.915Z",
+  "ordered": 100,
+  "soldOut": 900,
+  "orderError": 0,
+  "orderUnfinished": 0,
+  "orderP95Ms": 1235,
+  "orderMaxMs": 1499,
+  "pageP50Ms": 3,
+  "pageP95Ms": 8,
+  "pageMaxMs": 282,
+  "pageFail": 0,
+  "dbWaitingMax": 84,
+  "stock": 100,
+  "ordersInDb": 100,
+  "oversold": 0,
+  "dbStockAfter": 0
+}
