@@ -1,0 +1,39 @@
+# Bottleneck Lab
+
+현업에서 시스템을 멈추게 했던 **병목을 재현하고, 해결 전후(Before & After)를 실측으로 증명**하는 실험실입니다.
+
+| Lab | 상황 | Before → After (k6 실측) |
+|---|---|---|
+| 1. 이벤트 오픈 | 재고 100개 상품에 1,000명 동시 주문 | 초과판매 900건 → 0건, 상품 페이지 p95 16초 → 8ms |
+| 2. 출근 시간 엑셀 | 20명 동시 4만 행 다운로드 | 다운로드 성공 0/20 → 20/20, 다른 화면 응답 10초 → 13ms |
+
+## Stack
+
+Java 25 · Spring Boot 4.2 · Spring Data JPA · QueryDSL · PostgreSQL 17 · Redis 8 · Apache POI ·
+Thymeleaf · k6 · Docker Compose · ArchUnit
+
+## Architecture
+
+Hexagonal (ports and adapters), one hexagon per lab. Before/After are two strategies of the same
+use case, so the fix shows up as an adapter swap. See [ADR-0001](docs/adr/0001-hexagonal-architecture.md).
+
+```
+dev.m3.lab
+├── event/    Lab 1  domain · application(port/in, port/out, service) · adapter(in/web, out/persistence|redis|payment|pool)
+├── excel/    Lab 2  domain · application(port/in, port/out, service) · adapter(in/web, out/persistence|spreadsheet)
+├── shared/   Variant, VariantRegistry (strategy lookup), web helpers
+└── site/     showcase pages reading bench/results
+```
+
+Layer rules are enforced by `HexagonalArchitectureTest` (ArchUnit).
+
+## Run
+
+```bash
+cp .env.example .env            # set DB_PASSWORD, LAB_ADMIN_TOKEN
+docker compose up -d --build    # http://localhost:8081
+bench/run-event.sh before 1000  # Lab 1
+bench/run-excel.sh after 20     # Lab 2
+```
+
+All data is generated. No client code or data is used.

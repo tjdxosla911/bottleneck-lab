@@ -16,13 +16,15 @@
       <span class="tag live">● 실측 완료</span>
       <h3>Lab 1. 이벤트 오픈 = 서버 다운</h3>
       <p>커머스 한정 이벤트가 열리는 순간 주문이 몰리며 사이트 전체가 멈추고, 재고보다 많이 팔리던 문제.</p>
-      <div class="metric">동시 1,000명 · 초과판매 <span class="bad">900건</span> → <span class="good">0건</span></div>
+      <div class="metric" th:if="${event.before != null and event.after != null}">동시 1,000명 · 초과판매
+        <span class="bad" th:text="${event.before.oversold} + '건'"></span> → <span class="good" th:text="${event.after.oversold} + '건'"></span></div>
     </a>
     <a class="card" th:href="@{/labs/excel-rush}">
       <span class="tag live">● 실측 완료</span>
       <h3>Lab 2. 출근 시간 엑셀 다운로드</h3>
       <p>PMS 운영 중 아침 9시마다 엑셀 다운로드가 몰리며 다른 화면까지 멈추던 문제.</p>
-      <div class="metric">동시 20명 · 다른 화면 응답 <span class="bad">20.8초</span> → <span class="good">12ms</span></div>
+      <div class="metric" th:if="${excel.before != null and excel.after != null}">동시 20명 · 다른 화면 응답
+        <span class="bad" th:text="${#numbers.formatDecimal(excel.before.probeP50Ms / 1000.0, 1, 1)} + '초'"></span> → <span class="good" th:text="${excel.after.probeP50Ms} + 'ms'"></span></div>
     </a>
   </div>
 </main>
