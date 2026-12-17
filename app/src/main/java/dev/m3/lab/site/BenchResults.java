@@ -39,6 +39,19 @@ public class BenchResults {
         return (Map<String, Object>) mapper.readValue(file.toFile(), Map.class);
     }
 
+    /** Raw bytes of a recorded time series (bench/results/series/NAME.json), or null. */
+    public byte[] series(String name) {
+        if (!name.matches("[a-z0-9-]{1,60}")) {
+            return null;
+        }
+        Path file = dir.resolve("series").resolve(name + ".json");
+        try {
+            return Files.isRegularFile(file) ? Files.readAllBytes(file) : null;
+        } catch (IOException e) {
+            return null;
+        }
+    }
+
     public List<BenchRun> load(String lab) {
         return load(lab, BenchRun.class, BenchRun::lab, BenchRun::users, BenchRun::variant);
     }

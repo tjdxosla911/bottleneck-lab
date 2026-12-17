@@ -11,7 +11,9 @@ curl -sf -X POST -H "X-Lab-Token: $TOKEN" "localhost:8081/lab/event/reset?stock=
 docker run --rm --network host -u "$(id -u):$(id -g)" \
   -v "$PWD/bench:/bench:ro" -v "$PWD/bench/results:/results" \
   -e VARIANT="$VARIANT" -e USERS="$USERS" -e DURATION="${DURATION:-60s}" \
-  grafana/k6 run --quiet /bench/event-open.js 2>&1 | grep -v 'level=warning' | tail -3
+  grafana/k6 run --quiet --out "json=/results/.raw-event-$VARIANT-$USERS.json" /bench/event-open.js 2>&1 | grep -v 'level=warning' | tail -3
+python3 bench/series.py "bench/results/.raw-event-$VARIANT-$USERS.json" "bench/results/series/event-$VARIANT-$USERS.json" event-open "$VARIANT" "$USERS"
+rm -f "bench/results/.raw-event-$VARIANT-$USERS.json"
 sleep 3
 STATS=$(curl -s localhost:8081/lab/event/stats)
 python3 - "bench/results/event-$VARIANT-$USERS.json" "$STATS" "$VARIANT" "$STOCK" <<'PY'

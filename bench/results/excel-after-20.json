@@ -2,15 +2,16 @@
   "lab": "excel-rush",
   "variant": "after",
   "users": 20,
-  "at": "2026-12-17T12:40:39.980Z",
+  "at": "2026-12-17T14:49:51.127Z",
   "downloadOk": 20,
   "downloadUnfinished": 0,
   "downloadFail": 0,
-  "downloadP95Ms": 9678,
-  "downloadMaxMs": 9785,
+  "downloadP95Ms": 9576,
+  "downloadMaxMs": 9617,
   "probeP50Ms": 13,
-  "probeP95Ms": 51,
-  "probeMaxMs": 476,
+  "probeP95Ms": 41,
+  "probeMaxMs": 618,
   "probeFail": 0,
-  "heapPeakMb": 238
+  "heapPeakMb": 187,
+  "dbWaitingMax": 0
 }

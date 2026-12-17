@@ -45,6 +45,25 @@
   <section>
     <h2>결과 (k6 실측)</h2>
     <p>N명이 동시에 다운로드를 누르는 동안, 다른 사용자들이 초당 5회 일반 화면(조회 API)을 사용하는 시나리오입니다.</p>
+        <div class="monitor">
+      <div class="mon-top">
+        <button type="button" data-variant="before">▶ Before 실행</button>
+        <button type="button" data-variant="after">▶ After 실행</button>
+        <span class="mon-clock"></span>
+        <span class="mon-lamp">● 대기</span>
+      </div>
+      <div class="mon-msg"></div>
+      <div class="mon-grid"></div>
+      <div class="mon-note">오전 9시, 20명이 동시에 엑셀 다운로드. k6 실측 시계열(1초 단위)을 약 6배속으로 재생합니다.</div>
+      <script type="application/json">{"users":"20명","playSeconds":15,
+        "runs":{"before":"/labs/series/excel-before-20.json","after":"/labs/series/excel-after-20.json"},
+        "panels":[{"key":"heapMb","title":"JVM 힙 사용량","unit":"MB"},
+                  {"key":"screenMs","title":"다른 화면 응답시간","unit":"ms"},
+                  {"key":"downloadOkTotal","title":"다운로드 완료","unit":"명","limit":20,"limitLabel":"요청 20명"}],
+        "alerts":[{"key":"heapMb","over":1200,"text":"힙 한계 근접 · GC 폭주"},
+                  {"key":"screenMs","over":1000,"text":"다른 화면 1초 이상 지연"},
+                  {"key":"screenFailTotal","over":0,"text":"다른 화면 타임아웃 발생"}]}</script>
+    </div>
     <div class="charts">
       <div class="chart-box"><h4>다른 화면 응답시간 (중앙값, ms)</h4><canvas id="probeChart"></canvas></div>
       <div class="chart-box"><h4>최대 힙 사용량 (MB)</h4><canvas id="heapChart"></canvas></div>
@@ -87,6 +106,7 @@
   </section>
 </main>
 <footer th:replace="~{layout :: footer}"></footer>
+<script th:src="@{/js/monitor.js}"></script>
 
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
 <script th:inline="javascript">

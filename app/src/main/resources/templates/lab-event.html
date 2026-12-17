@@ -46,6 +46,25 @@
 
   <section>
     <h2>결과 (k6 실측)</h2>
+        <div class="monitor">
+      <div class="mon-top">
+        <button type="button" data-variant="before">▶ Before 실행</button>
+        <button type="button" data-variant="after">▶ After 실행</button>
+        <span class="mon-clock"></span>
+        <span class="mon-lamp">● 대기</span>
+      </div>
+      <div class="mon-msg"></div>
+      <div class="mon-grid"></div>
+      <div class="mon-note">이벤트 오픈 5초 시점에 1,000명 동시 주문. k6 실측 시계열(1초 단위)을 약 4배속으로 재생합니다.</div>
+      <script type="application/json">{"users":"1,000명","playSeconds":15,
+        "runs":{"before":"/labs/series/event-before-1000.json","after":"/labs/series/event-after-1000.json"},
+        "panels":[{"key":"screenMs","title":"상품 페이지 응답시간","unit":"ms"},
+                  {"key":"dbWaiting","title":"DB 커넥션 대기","unit":"개"},
+                  {"key":"orderedTotal","title":"누적 주문 수","unit":"건","limit":100,"limitLabel":"재고 100개"}],
+        "alerts":[{"key":"screenMs","over":1000,"text":"상품 페이지 1초 이상 지연"},
+                  {"key":"dbWaiting","over":50,"text":"DB 커넥션 풀 고갈"},
+                  {"key":"orderedTotal","over":100,"text":"재고 초과 판매"}]}</script>
+    </div>
     <div class="charts">
       <div class="chart-box"><h4>초과판매 (건)</h4><canvas id="oversoldChart"></canvas></div>
       <div class="chart-box"><h4>상품 페이지 응답 p95 (ms)</h4><canvas id="pageChart"></canvas></div>
@@ -86,6 +105,7 @@
   </section>
 </main>
 <footer th:replace="~{layout :: footer}"></footer>
+<script th:src="@{/js/monitor.js}"></script>
 
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
 <script th:inline="javascript">
