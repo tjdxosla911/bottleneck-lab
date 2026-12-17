@@ -30,6 +30,8 @@ server:
   forward-headers-strategy: framework
 lab:
   admin-token: ${LAB_ADMIN_TOKEN:}
+  demo:
+    target-url: ${LAB_DEMO_TARGET_URL:http://lab-demo:8080}
   event:
     payment-latency-ms: 200
   excel:

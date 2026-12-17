@@ -22,6 +22,7 @@ services:
 
   app:
     build: ./app
+    image: lab-app:latest
     container_name: lab-app
     restart: unless-stopped
     depends_on:
@@ -38,6 +39,23 @@ services:
     ports:
       - "127.0.0.1:8081:8080"
       - "${LAN_IP:-127.0.0.1}:8081:8080"
+
+  # Isolated target for live demos: same image, its own heap and CPU limits, no published port.
+  # On OutOfMemoryError it really dies (that is the demo) and Docker brings it back.
+  demo:
+    image: lab-app:latest
+    container_name: lab-demo
+    restart: unless-stopped
+    depends_on:
+      app:
+        condition: service_started
+    environment:
+      DB_PASSWORD: ${DB_PASSWORD}
+      LAB_ADMIN_TOKEN: ${LAB_ADMIN_TOKEN}
+      JAVA_TOOL_OPTIONS: -XX:+ExitOnOutOfMemoryError
+      SPRING_FLYWAY_ENABLED: "false"
+    mem_limit: 2g
+    cpus: 2.0
 
 volumes:
   db_data:

@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head('Live — Bottleneck Lab')}"></head>
+<body>
+<header th:replace="~{layout :: header}"></header>
+<main class="wrap">
+  <div class="hero">
+    <div class="eyebrow">Live demo</div>
+    <h1>지금 이 서버에서<br>직접 돌려봅니다</h1>
+    <p>버튼을 누르면 격리된 데모 서버(메모리 2GB, CPU 2코어)에 <b>실제 부하</b>를 겁니다.
+       그래프는 0.2초마다 측정한 실제 값입니다. Before는 데모 서버를 정말로 멈추게 할 수 있습니다.</p>
+    <p style="margin-top:14px"><label for="live-token">시연 토큰</label>
+      <input id="live-token" type="password" autocomplete="off"
+             style="font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;margin-left:8px;min-width:220px"></p>
+  </div>
+
+  <section>
+    <h2>Lab 1. 이벤트 오픈: 1,000명 동시 주문</h2>
+    <div class="monitor">
+      <div class="mon-top">
+        <button type="button" data-variant="before">● Before 라이브</button>
+        <button type="button" data-variant="after">● After 라이브</button>
+        <span class="mon-clock"></span>
+        <span class="mon-lamp">● 대기</span>
+      </div>
+      <div class="mon-msg"></div>
+      <div class="mon-grid"></div>
+      <div class="mon-note">시작 3초 후 1,000명이 동시에 주문, 상품 페이지는 초당 20회 계속 조회. 재고는 매번 100개로 초기화.</div>
+      <script type="application/json">{"mode":"live","liveUrl":"/live/event-open","users":"1,000명","span":40,
+        "panels":[{"key":"screenMs","title":"상품 페이지 대기시간","unit":"ms","minMax":50},
+                  {"key":"dbWaiting","title":"DB 커넥션 대기","unit":"개","minMax":10},
+                  {"key":"orderedTotal","title":"누적 주문 수","unit":"건","limit":100,"limitLabel":"재고 100개","minMax":120}],
+        "alerts":[{"key":"screenMs","over":1000,"text":"상품 페이지 1초 이상 지연"},
+                  {"key":"dbWaiting","over":50,"text":"DB 커넥션 풀 고갈"},
+                  {"key":"orderedTotal","over":100,"text":"재고 초과 판매"}]}</script>
+    </div>
+  </section>
+
+  <section>
+    <h2>Lab 2. 출근 시간: 20명 동시 엑셀 다운로드</h2>
+    <div class="monitor">
+      <div class="mon-top">
+        <button type="button" data-variant="before">● Before 라이브</button>
+        <button type="button" data-variant="after">● After 라이브</button>
+        <span class="mon-clock"></span>
+        <span class="mon-lamp">● 대기</span>
+      </div>
+      <div class="mon-msg"></div>
+      <div class="mon-grid"></div>
+      <div class="mon-note">시작 3초 후 20명이 4만 행 엑셀을 동시에 요청, 다른 화면은 초당 5회 계속 조회.</div>
+      <script type="application/json">{"mode":"live","liveUrl":"/live/excel-rush","users":"20명","span":60,
+        "panels":[{"key":"heapMb","title":"JVM 힙 사용량","unit":"MB","limit":1536,"limitLabel":"힙 한계 1.5GB","minMax":200},
+                  {"key":"screenMs","title":"다른 화면 대기시간","unit":"ms","minMax":50},
+                  {"key":"downloadOkTotal","title":"다운로드 완료","unit":"명","limit":20,"limitLabel":"요청 20명","minMax":24}],
+        "alerts":[{"key":"heapMb","over":1200,"text":"힙 한계 근접 · GC 폭주"},
+                  {"key":"screenMs","over":1000,"text":"다른 화면 1초 이상 지연"},
+                  {"key":"screenFailTotal","over":0,"text":"다른 화면 요청 실패"}]}</script>
+    </div>
+  </section>
+</main>
+<footer th:replace="~{layout :: footer}"></footer>
+<script th:src="@{/js/monitor.js}"></script>
+</body>
+</html>

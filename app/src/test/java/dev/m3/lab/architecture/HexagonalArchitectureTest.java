@@ -41,6 +41,11 @@ class HexagonalArchitectureTest {
         hexagon("query");
     }
 
+    @Test
+    void demo_is_hexagonal() {
+        hexagon("demo");
+    }
+
     private static void hexagon(String lab) {
         String base = "dev.m3.lab." + lab;
         onionArchitecture()
@@ -67,7 +72,7 @@ class HexagonalArchitectureTest {
         noClasses().that().resideInAPackage("dev.m3.lab.*.application..")
                 .should().dependOnClassesThat().resideInAnyPackage(
                         "jakarta.persistence..", "org.hibernate..", "com.querydsl..", "org.apache.poi..",
-                        "org.springframework.data..", "org.springframework.web..", "jakarta.servlet..",
+                        "org.springframework.data..", "org.springframework.web..", "jakarta.servlet..", "java.net.http..",
                         "com.zaxxer..")
                 .because("use cases talk to the outside world only through ports")
                 .check(classes);
@@ -75,13 +80,13 @@ class HexagonalArchitectureTest {
 
     @Test
     void labs_are_independent() {
-        slices().matching("dev.m3.lab.(event|excel|query)..").should().notDependOnEachOther().check(classes);
+        slices().matching("dev.m3.lab.(event|excel|query|demo)..").should().notDependOnEachOther().check(classes);
     }
 
     @Test
     void global_does_not_depend_on_any_lab() {
         noClasses().that().resideInAPackage("dev.m3.lab.global..")
-                .should().dependOnClassesThat().resideInAnyPackage("dev.m3.lab.event..", "dev.m3.lab.excel..", "dev.m3.lab.query..")
+                .should().dependOnClassesThat().resideInAnyPackage("dev.m3.lab.event..", "dev.m3.lab.excel..", "dev.m3.lab.query..", "dev.m3.lab.demo..")
                 .because("global holds what every lab shares; it must not know a lab")
                 .check(classes);
     }

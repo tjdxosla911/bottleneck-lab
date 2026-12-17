@@ -57,6 +57,11 @@ public class SiteController {
         return "lab-query";
     }
 
+    @GetMapping("/live")
+    public String live() {
+        return "live";
+    }
+
     @GetMapping("/architecture")
     public String architecture() {
         return "architecture";
