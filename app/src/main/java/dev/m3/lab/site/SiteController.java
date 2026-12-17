@@ -40,6 +40,11 @@ public class SiteController {
         return "lab-excel";
     }
 
+    @GetMapping("/architecture")
+    public String architecture() {
+        return "architecture";
+    }
+
     @GetMapping("/labs/event-open")
     public String eventOpen(Model model) {
         model.addAttribute("results",

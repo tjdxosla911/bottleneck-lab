@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head('Architecture — Bottleneck Lab')}"></head>
+<body>
+<header th:replace="~{layout :: header}"></header>
+<style>
+svg{width:100%;height:auto;display:block}
+figure{margin:0}
+figcaption{color:#6b7280;font-size:14px;margin-top:8px}
+.t{fill:currentColor;font-size:13px;font-family:"Noto Sans KR",sans-serif}
+.tb{fill:currentColor;font-size:14px;font-weight:700;font-family:"Noto Sans KR",sans-serif}
+.ts{fill:#6b7280;font-size:11.5px;font-family:"Noto Sans KR",sans-serif}
+.box{fill:#fff;stroke:currentColor;stroke-width:1.4}
+.core{fill:var(--core);stroke:currentColor;stroke-width:1.6}
+.dom{fill:#fff;stroke:currentColor;stroke-width:1.4}
+.pin{fill:#fff;stroke:var(--in);stroke-width:2.2}
+.pout{fill:#fff;stroke:var(--out);stroke-width:2.2}
+.ain{stroke:var(--in);stroke-width:2;fill:none}
+.aout{stroke:var(--out);stroke-width:2;fill:none}
+.impl{stroke:currentColor;stroke-width:1.5;fill:none;stroke-dasharray:5 4}
+.cin{fill:var(--in)}.cout{fill:var(--out)}
+.lin{fill:var(--in);font-size:12.5px;font-weight:600;font-family:"Noto Sans KR",sans-serif}
+.lout{fill:var(--out);font-size:12.5px;font-weight:600;font-family:"Noto Sans KR",sans-serif}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:16px;margin:8px 0 8px}
+.card{background:var(--panel);border-radius:10px;padding:18px 20px}
+.card h3{margin:0 0 6px;font-size:18px}
+.card.in h3{color:var(--in)}.card.out h3{color:var(--out)}
+.card p{margin:6px 0;font-size:15.5px}
+code{font-family:ui-monospace,Menlo,monospace;font-size:.92em;overflow-wrap:anywhere}
+.swap{display:grid;gap:10px;margin-top:6px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr) minmax(0,1fr);gap:10px;align-items:stretch}
+.row>div{border-radius:8px;padding:12px 14px;font-size:14.5px}
+.row .b{background:#fdeced}
+.row .p{background:var(--core);text-align:center;font-weight:700}
+.row .a{background:#e7f6ee}
+.row small{display:block;color:#6b7280;font-weight:400;font-size:12.5px}
+.hdr>div{background:none!important;padding:0 14px;font-size:13px;color:#6b7280;font-weight:600}
+
+:root{--in:#0b4f8a;--out:#c1121f;--core:#eef3f9;--panel:#f6f7f9}
+.row .b{background:#fdeced}.row .a{background:#e7f6ee}
+.quote{font-weight:700;font-size:18px;border-left:4px solid var(--in);padding:6px 0 6px 16px;margin:12px 0 0}
+@media(max-width:640px){.row{grid-template-columns:1fr}.hdr{display:none}}
+</style>
+<main class="wrap">
+  <div class="hero">
+    <div class="eyebrow">Architecture</div>
+    <h1>병목 해결을 "어댑터 교체"로 보여주는 구조</h1>
+    <p>두 Lab 모두 헥사고날 아키텍처(Ports &amp; Adapters)로 만들었습니다. Before와 After는 같은 유스케이스의 두 구현이고,
+       차이는 바깥에 꽂는 어댑터에 있습니다.</p>
+  </div>
+  <section>
+    <h2>port in은 "부르는 문", port out은 "부탁하는 문"</h2>
+    <p>Lab 1 이벤트 주문 흐름입니다. <b style="color:var(--in)">파란색</b>은 밖에서 핵심을 부르는 쪽, <b style="color:var(--out)">빨간색</b>은 핵심이 밖에 일을 맡기는 쪽입니다.</p>
+<figure>
+<svg viewBox="0 0 1000 560" role="img" aria-label="헥사고날 구조: 왼쪽에서 컨트롤러가 port in을 호출하고, 가운데 서비스가 도메인을 사용하며, 오른쪽 port out을 Redis, JPA, 결제 어댑터가 구현한다. 점선 구현 화살표는 모두 육각형 안쪽을 향한다.">
+<defs>
+<marker id="mi" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" class="cin"/></marker>
+<marker id="mo" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" class="cout"/></marker>
+<marker id="mk" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" fill="currentColor"/></marker>
+</defs>
+
+<!-- application hexagon -->
+<polygon class="core" points="699,175 500,60 301,175 301,405 500,520 699,405"/>
+<text class="tb" x="500" y="98" text-anchor="middle">application</text>
+<text class="ts" x="500" y="116" text-anchor="middle">일의 순서만 안다</text>
+
+<!-- service -->
+<rect class="box" x="395" y="160" width="210" height="58" rx="8"/>
+<text class="tb" x="500" y="185" text-anchor="middle">GatedPlaceOrderService</text>
+<text class="ts" x="500" y="204" text-anchor="middle">확보 → 결제 → 확정, 실패 시 되돌림</text>
+
+<!-- domain hexagon -->
+<polygon class="dom" points="575,345 500,302 425,345 425,431 500,474 575,431"/>
+<text class="tb" x="500" y="372" text-anchor="middle">domain</text>
+<text class="t" x="500" y="394" text-anchor="middle">EventProduct · Order</text>
+<text class="ts" x="500" y="414" text-anchor="middle">재고는 0 밑으로 안 된다</text>
+<line class="impl" x1="500" y1="218" x2="500" y2="298" marker-end="url(#mk)" style="stroke-dasharray:none"/>
+<text class="ts" x="508" y="262">사용</text>
+
+<!-- port in -->
+<rect class="pin" x="226" y="258" width="150" height="54" rx="8"/>
+<text class="lin" x="301" y="279" text-anchor="middle">port / in</text>
+<text class="t" x="301" y="299" text-anchor="middle">PlaceOrderUseCase</text>
+<path class="impl" d="M430,218 L430,240 Q430,262 380,276" marker-end="url(#mk)"/>
+<text class="ts" x="438" y="248">구현</text>
+
+<!-- driving side -->
+<rect class="box" x="30" y="132" width="160" height="48" rx="8"/>
+<text class="tb" x="110" y="161" text-anchor="middle">사용자 · k6</text>
+<line class="ain" x1="110" y1="180" x2="110" y2="250" marker-end="url(#mi)"/>
+<text class="lin" x="118" y="220">POST /order</text>
+<rect class="box" x="30" y="256" width="160" height="58" rx="8"/>
+<text class="tb" x="110" y="281" text-anchor="middle">EventOrderController</text>
+<text class="ts" x="110" y="300" text-anchor="middle">HTTP만 안다</text>
+<line class="ain" x1="190" y1="285" x2="222" y2="285" marker-end="url(#mi)"/>
+<text class="lin" x="110" y="340" text-anchor="middle">① 호출</text>
+<text class="ts" x="110" y="372" text-anchor="middle">driving adapter</text>
+<text class="ts" x="110" y="388" text-anchor="middle">(핵심을 부르는 쪽)</text>
+
+<!-- ports out -->
+<g>
+<rect class="pout" x="624" y="196" width="150" height="46" rx="8"/>
+<text class="lout" x="699" y="214" text-anchor="middle">port / out</text>
+<text class="t" x="699" y="232" text-anchor="middle">StockGatePort</text>
+<rect class="pout" x="624" y="263" width="150" height="46" rx="8"/>
+<text class="lout" x="699" y="281" text-anchor="middle">port / out</text>
+<text class="t" x="699" y="299" text-anchor="middle">PaymentPort</text>
+<rect class="pout" x="624" y="330" width="150" height="46" rx="8"/>
+<text class="lout" x="699" y="348" text-anchor="middle">port / out</text>
+<text class="t" x="699" y="366" text-anchor="middle">ConfirmOrderPort</text>
+</g>
+<path class="aout" d="M605,178 L621,212" marker-end="url(#mo)"/>
+<path class="aout" d="M605,195 Q614,250 621,282" marker-end="url(#mo)"/>
+<path class="aout" d="M605,210 Q611,320 621,349" marker-end="url(#mo)"/>
+<text class="lout" x="640" y="170" text-anchor="middle">② 부탁</text>
+
+<!-- driven adapters -->
+<rect class="box" x="826" y="192" width="160" height="54" rx="8"/>
+<text class="tb" x="906" y="214" text-anchor="middle">Redis 어댑터</text>
+<text class="ts" x="906" y="233" text-anchor="middle">Lua 원자 차감</text>
+<rect class="box" x="826" y="259" width="160" height="54" rx="8"/>
+<text class="tb" x="906" y="281" text-anchor="middle">결제 어댑터</text>
+<text class="ts" x="906" y="300" text-anchor="middle">PG 승인 (가짜)</text>
+<rect class="box" x="826" y="326" width="160" height="54" rx="8"/>
+<text class="tb" x="906" y="348" text-anchor="middle">JPA 어댑터</text>
+<text class="ts" x="906" y="367" text-anchor="middle">조건부 UPDATE</text>
+<line class="impl" x1="826" y1="219" x2="778" y2="219" marker-end="url(#mk)"/>
+<line class="impl" x1="826" y1="286" x2="778" y2="286" marker-end="url(#mk)"/>
+<line class="impl" x1="826" y1="353" x2="778" y2="353" marker-end="url(#mk)"/>
+<text class="ts" x="802" y="180" text-anchor="middle">③ 구현</text>
+<text class="ts" x="906" y="410" text-anchor="middle">driven adapter</text>
+<text class="ts" x="906" y="426" text-anchor="middle">(핵심이 부리는 쪽)</text>
+
+<!-- outer systems -->
+<text class="ts" x="906" y="160" text-anchor="middle">Redis · PG · PostgreSQL</text>
+<text class="ts" x="500" y="548" text-anchor="middle">점선 화살표(구현·사용)는 전부 안쪽을 향한다 = 의존성은 항상 핵심 쪽으로</text>
+</svg>
+<figcaption>① 컨트롤러는 <code>PlaceOrderUseCase</code> 인터페이스만 호출합니다. ② 서비스는 Redis·DB·PG가 아니라 자기가 정의한 <code>port/out</code> 인터페이스에 일을 맡깁니다. ③ 실제 기술은 바깥 어댑터가 그 인터페이스를 구현해서 끼워 넣습니다. 실선은 실행 흐름, 점선은 의존 방향입니다.</figcaption>
+</figure>
+
+<div class="two">
+<div class="card in">
+<h3>port / in: 부르는 문</h3>
+<p>애플리케이션이 <b>제공하는 기능</b>, 곧 유스케이스 목록입니다.</p>
+<p>누가 부르나: 컨트롤러, 배치, 메시지 컨슈머</p>
+<p>누가 구현하나: <code>application/service</code></p>
+<p>예: <code>PlaceOrderUseCase</code>, <code>ExportTasksUseCase</code></p>
+</div>
+<div class="card out">
+<h3>port / out: 부탁하는 문</h3>
+<p>애플리케이션이 일하려면 <b>필요한 외부 기능</b>입니다.</p>
+<p>누가 정의하나: application (자기 언어로)</p>
+<p>누가 구현하나: <code>adapter/out</code>의 JPA, Redis, POI, PG</p>
+<p>예: <code>StockGatePort</code>, <code>SpreadsheetPort</code></p>
+</div>
+</div>
+
+</section>
+  <section>
+<h2>그래서 병목 해결 = out 어댑터 교체</h2>
+<p>같은 port에 어떤 어댑터를 꽂느냐가 결과를 갈랐습니다. 서비스 코드의 흐름은 거의 같습니다.</p>
+<div class="swap">
+<div class="row hdr"><div>Before 어댑터</div><div style="text-align:center">port / out</div><div>After 어댑터</div></div>
+<div class="row"><div class="b">XSSF: 엑셀 전체를 힙에<small>힙 1.5GB, 다운로드 0/20 성공</small></div><div class="p">SpreadsheetPort<small>Lab 2 · 엑셀</small></div><div class="a">SXSSF: 100행씩만 힙에<small>힙 약 200MB, 20/20 성공</small></div></div>
+<div class="row"><div class="b">엔티티 List 한 번에<small>LoadTaskRowsPort</small></div><div class="p">행 읽기<small>Lab 2 · 엑셀</small></div><div class="a">QueryDSL 스트리밍<small>StreamTaskRowsPort</small></div></div>
+<div class="row"><div class="b">DB 읽고 메모리에서 빼고 덮어쓰기<small>초과판매 900건</small></div><div class="p">재고 차감<small>Lab 1 · 이벤트</small></div><div class="a">Redis Lua 게이트 + 조건부 UPDATE<small>초과판매 0건</small></div></div>
+</div>
+</section>
+
+
+  
+  <section>
+    <h2>Before/After는 전략, 분기문은 없다</h2>
+    <p>Before와 After 서비스는 같은 in 포트를 구현하고 자기 <code>Variant</code>를 밝힙니다.
+       컨트롤러는 Spring이 주입한 구현체 목록으로 <code>VariantRegistry</code>를 만들어 꺼내 쓸 뿐, <code>if (before)</code> 분기가 없습니다.
+       구현이 빠지거나 중복되면 서버가 기동 시점에 실패합니다.</p>
+    <pre class="code"><code>placeOrder.get(variant).placeOrder(productId, userId);</code></pre>
+  </section>
+  <section>
+    <h2>규칙은 테스트로 강제한다</h2>
+    <ul>
+      <li>ArchUnit: 도메인은 Spring·JPA·QueryDSL·POI에 의존하지 않는다</li>
+      <li>application은 JPA·Redis·Web을 모르고 포트로만 바깥과 대화한다</li>
+      <li>JPA 엔티티는 persistence 어댑터 밖으로 나가지 않는다, 두 Lab은 서로 의존하지 않는다</li>
+      <li>유스케이스 단위 테스트는 DB·Redis 없이 가짜 포트로: 1,000명 동시 주문 → 정확히 100개 판매</li>
+    </ul>
+    <p class="quote">in 포트는 애플리케이션이 제공하는 것, out 포트는 애플리케이션이 필요로 하는 것.
+       둘 다 애플리케이션이 소유한 인터페이스라서 기술이 바뀌어도 핵심은 바뀌지 않습니다.</p>
+    <p class="note">근거 문서: <a href="https://github.com/tjdxosla911/bottleneck-lab/blob/main/docs/adr/0001-hexagonal-architecture.md" target="_blank" rel="noopener">ADR-0001</a> ·
+       <a href="https://github.com/tjdxosla911/bottleneck-lab/blob/main/app/src/test/java/dev/m3/lab/architecture/HexagonalArchitectureTest.java" target="_blank" rel="noopener">HexagonalArchitectureTest.java</a></p>
+  </section>
+</main>
+<footer th:replace="~{layout :: footer}"></footer>
+</body>
+</html>
