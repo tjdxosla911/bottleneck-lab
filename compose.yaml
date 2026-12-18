@@ -57,5 +57,19 @@ services:
     mem_limit: 2g
     cpus: 2.0
 
+  # Public entrance: Cloudflare Tunnel (outbound only, no port opened on the router).
+  # Hostname -> service mapping (bn.bestrealinfo.com -> http://lab-app:8080) is set in the Cloudflare dashboard.
+  tunnel:
+    image: cloudflare/cloudflared:latest
+    container_name: lab-tunnel
+    restart: unless-stopped
+    command: tunnel --no-autoupdate run
+    environment:
+      TUNNEL_TOKEN: ${TUNNEL_TOKEN:-}
+    depends_on:
+      app:
+        condition: service_started
+    profiles: [public]
+
 volumes:
   db_data:
