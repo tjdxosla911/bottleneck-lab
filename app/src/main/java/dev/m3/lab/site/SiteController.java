@@ -62,6 +62,11 @@ public class SiteController {
         return "live";
     }
 
+    @GetMapping("/about")
+    public String about() {
+        return "about";
+    }
+
     @GetMapping("/architecture")
     public String architecture() {
         return "architecture";

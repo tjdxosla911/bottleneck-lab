@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head('About — Sungtae')}"></head>
+<body>
+<header th:replace="~{layout :: header}"></header>
+<main class="wrap">
+  <div class="hero">
+    <div class="eyebrow">About</div>
+    <h1>Sungtae · Java/Spring 백엔드 9년차</h1>
+    <p>느려진 이유를 숫자로 찾고, 고친 결과를 숫자로 증명합니다.</p>
+  </div>
+
+  <div class="ab-stats">
+    <div><b>8~9년</b><span>Java/Spring 실무</span></div>
+    <div><b>SI · SM</b><span>고객사 상주 개발·운영</span></div>
+    <div><b>3개</b><span>실측 병목 Lab 공개</span></div>
+    <div><b>24/365</b><span>직접 구축한 서버 운영</span></div>
+  </div>
+
+  <section>
+    <h2>경력 흐름</h2>
+    <div class="ab-tl">
+      <div class="ab-step">
+        <span class="ab-when">시작</span>
+        <h3>영업 현장</h3>
+        <p>전국을 다니며 고객을 만난 영업 경력. 요구사항을 업무 언어로 듣고 정리하는 힘의 출발점입니다.</p>
+      </div>
+      <div class="ab-step">
+        <span class="ab-when">전환</span>
+        <h3>비전공 → Java 개발자</h3>
+        <p>현업에서 직접 부딪히며 성장. Tomcat Connector → Filter Chain → DispatcherServlet까지 내부 동작을 파고들었습니다.</p>
+      </div>
+      <div class="ab-step">
+        <span class="ab-when">커머스</span>
+        <h3>이벤트 오픈 트래픽 대응</h3>
+        <p>한정 이벤트가 열리는 순간 주문이 몰리는 환경을 경험했습니다.</p>
+        <a class="ab-link" th:href="@{/labs/event-open}">→ Lab 1로 재현·해결</a>
+      </div>
+      <div class="ab-step now">
+        <span class="ab-when">현재 · 2026.12까지</span>
+        <h3>PMS 운영·개발 상주 프리랜서</h3>
+        <p>WBS, 일정·인력 관리 화면과 대량 엑셀 다운로드를 운영하며 성능·구조 개선을 맡고 있습니다.</p>
+        <a class="ab-link" th:href="@{/labs/excel-rush}">→ Lab 2로 재현·해결</a>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>현업 문제 해결 사례</h2>
+    <p class="note">고객사 코드와 데이터는 공개 대상이 아니므로, 문제와 해법의 구조만 정리했습니다.</p>
+    <div class="ab-cases">
+      <div class="ab-case">
+        <h3>WBS 계층 정렬</h3>
+        <dl>
+          <dt>문제</dt><dd>1, 1.1, 1.10, 1.2 순으로 정렬되어 업무 순서와 어긋남</dd>
+          <dt>해결</dt><dd>0001.0001 형태의 정렬 전용 키 컬럼을 두고 조회 시 그대로 사용</dd>
+          <dt>효과</dt><dd>계층 깊이와 상관없이 ORDER BY 한 번으로 정확한 순서</dd>
+        </dl>
+      </div>
+      <div class="ab-case">
+        <h3>JOIN · COUNT 쿼리 개선</h3>
+        <dl>
+          <dt>문제</dt><dd>목록 화면 하나에 다중 JOIN과 건수 집계가 겹쳐 응답 지연</dd>
+          <dt>해결</dt><dd>실행계획으로 원인 확인 → 집계 분리, 조건 순서에 맞춘 인덱스</dd>
+          <dt>효과</dt><dd>같은 원리를 <a th:href="@{/labs/index-misuse}">Lab 3</a>에서 6가지 케이스로 실측</dd>
+        </dl>
+      </div>
+      <div class="ab-case">
+        <h3>API 분리와 하위 호환</h3>
+        <dl>
+          <dt>문제</dt><dd>기존 화면이 쓰는 API에 신규 요구가 계속 덧붙여짐</dd>
+          <dt>해결</dt><dd>신규 API를 분리하고 기존 API는 계약 그대로 유지</dd>
+          <dt>효과</dt><dd>기존 화면은 그대로 동작하고, 신규 기능은 독립적으로 배포</dd>
+        </dl>
+      </div>
+      <div class="ab-case">
+        <h3>공통 컴포넌트 표준화</h3>
+        <dl>
+          <dt>문제</dt><dd>단일 선택 UI와 페이지별 상태 관리 로직이 화면마다 따로 존재</dd>
+          <dt>해결</dt><dd>다중 선택 공통 컴포넌트 + 공통 Hook으로 정책 통합</dd>
+          <dt>효과</dt><dd>한 곳만 고치면 전 화면에 반영되는 구조</dd>
+        </dl>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>직접 구축하고 운영하는 시스템</h2>
+    <div class="ab-cases">
+      <div class="ab-case">
+        <span class="tag live">● 운영 중</span>
+        <h3>이 사이트 · 홈 서버</h3>
+        <p>노트북을 Ubuntu 서버로 전환. Docker Compose로 앱·DB·Redis·데모 서버를 분리하고 Cloudflare Tunnel로 공개. 부하로 멈추면 앱이 스스로 재시작합니다.</p>
+        <a class="ab-link" th:href="@{/architecture}">→ Architecture</a>
+      </div>
+      <div class="ab-case">
+        <span class="tag live">● 운영 중</span>
+        <h3>콘텐츠 자동화 파이프라인</h3>
+        <p>n8n + Mattermost + Claude 브릿지 서버 + 승인 대시보드. 4시간마다 글 초안과 썸네일을 만들고, 사람이 승인하면 게시합니다.</p>
+      </div>
+      <div class="ab-case">
+        <span class="tag live">● 운영 중</span>
+        <h3>서버 이전 · DNS 이관</h3>
+        <p>AWS Lightsail에서 홈 서버 Docker로 서비스 이전, 네임서버를 Cloudflare로 옮겨 SSL과 터널을 한 곳에서 관리합니다.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>기술 스택</h2>
+    <div class="ab-stack">
+      <div><h4>Backend</h4><p>Java 25 · Spring Boot · Spring Data JPA · QueryDSL · Virtual Threads</p></div>
+      <div><h4>Database</h4><p>PostgreSQL · Redis · 실행계획 분석 · 인덱스 설계 · Flyway</p></div>
+      <div><h4>Infra · 운영</h4><p>Docker Compose · Nginx · Cloudflare · Linux · k6 · Micrometer</p></div>
+      <div><h4>자동화 · AI</h4><p>n8n · Claude Code · MCP 서버 · LLM 에이전트 연동</p></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>일하는 방식</h2>
+    <div class="ab-cases three">
+      <div class="ab-case"><h3>재현부터</h3><p>“느리다”를 숫자로 다시 만들어 원인을 확정한 뒤에 고칩니다.</p></div>
+      <div class="ab-case"><h3>근거로 결정</h3><p>선택마다 대안과 측정값을 남겨, 다음 사람도 이유를 알 수 있게 합니다.</p></div>
+      <div class="ab-case"><h3>운영까지</h3><p>배포 후 모니터링과 장애 복구 장치까지 갖춰야 완성으로 봅니다.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>연락</h2>
+    <a class="btn primary" href="https://github.com/tjdxosla911" target="_blank" rel="noopener">GitHub</a>
+    <a class="btn" href="https://github.com/tjdxosla911/bottleneck-lab" target="_blank" rel="noopener">이 사이트 소스 코드</a>
+  </section>
+</main>
+<footer th:replace="~{layout :: footer}"></footer>
+</body>
+</html>
