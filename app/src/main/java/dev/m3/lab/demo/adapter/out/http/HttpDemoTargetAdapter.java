@@ -65,7 +65,7 @@ class HttpDemoTargetAdapter implements DemoTargetPort {
                     .GET().timeout(Duration.ofMillis(1_500)).build(), HttpResponse.BodyHandlers.ofString());
             if (r.statusCode() != 200) return Optional.empty();
             JsonNode j = mapper.readTree(r.body());
-            return Optional.of(new Gauges(j.path("heapUsedMb").asLong(), j.path("dbWaiting").asInt()));
+            return Optional.of(new Gauges(j.path("heapUsedMb").asLong(), j.path("dbWaiting").asInt(), j.path("uptimeMs").asLong()));
         } catch (Exception e) {
             if (e instanceof InterruptedException) Thread.currentThread().interrupt();
             return Optional.empty();

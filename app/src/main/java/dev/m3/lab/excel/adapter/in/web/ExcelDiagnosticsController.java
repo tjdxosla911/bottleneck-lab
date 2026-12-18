@@ -46,6 +46,7 @@ public class ExcelDiagnosticsController {
         }
         return Map.of("heapUsedMb", heap.getUsed() >> 20, "heapMaxMb", heap.getMax() >> 20,
                 "gcCount", gcCount, "gcMillis", gcMillis, "exportsWaiting", queue.waitingExports(),
-                "dbWaiting", pool.poolStatus().waiting());
+                "dbWaiting", pool.poolStatus().waiting(),
+                "uptimeMs", ManagementFactory.getRuntimeMXBean().getUptime());
     }
 }

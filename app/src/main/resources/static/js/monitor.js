@@ -180,8 +180,14 @@
       const label = (state.mode === 'live' ? 'LIVE · ' : 'REPLAY · ') + state.variant.toUpperCase() + ' · ' + cfg.users;
       clockEl.textContent = label + ' · t+' + head.toFixed(1) + 's';
       if (up != null && up < 0.5) {
+        // a single slow reading under load is not "down": wait for 3 s of silence before the popup
+        const ups = state.tracks.serverUp || [];
+        let since = head;
+        for (let i = ups.length - 1; i >= 0; i--) { if (ups[i].t > head) continue; if (ups[i].v >= 0.5) break; since = ups[i].t; }
+        const silent = head - since;
         lampEl.className = 'mon-lamp bad'; lampEl.textContent = '● 서버 응답 없음';
-        msgEl.textContent = '데모 서버가 응답하지 않습니다 (OutOfMemoryError로 종료 후 재시작 중일 수 있음)';
+        msgEl.textContent = '데모 서버 과부하 · 안전하게 종료 후 재시작 중';
+        if (silent >= 3 && window.ServerPopup) window.ServerPopup.down('demo');
         return;
       }
       const hits = cfg.alerts.filter(a => heads[a.key] != null && heads[a.key] > a.over);

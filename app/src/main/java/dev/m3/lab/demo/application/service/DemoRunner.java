@@ -50,6 +50,11 @@ public class DemoRunner implements RunDemoUseCase {
         }
     }
 
+    @Override
+    public TargetStatus targetStatus() {
+        return target.gauges().map(g -> new TargetStatus(true, g.uptimeMs())).orElse(new TargetStatus(false, 0));
+    }
+
     private final class Run {
         private final DemoScenario scenario;
         private final Variant variant;

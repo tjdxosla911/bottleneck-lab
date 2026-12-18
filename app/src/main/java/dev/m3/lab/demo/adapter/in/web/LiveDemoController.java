@@ -58,6 +58,12 @@ public class LiveDemoController {
         return ResponseEntity.ok().header("X-Accel-Buffering", "no").body(emitter);
     }
 
+    /** Polled by the page while the demo server restarts. Cheap and public: one small request. */
+    @GetMapping("/target-health")
+    public RunDemoUseCase.TargetStatus targetHealth() {
+        return demo.targetStatus();
+    }
+
     private static void sendQuietly(SseEmitter emitter, String event) {
         try {
             emitter.send(SseEmitter.event().name(event).data(Map.of("ok", false), MediaType.APPLICATION_JSON));

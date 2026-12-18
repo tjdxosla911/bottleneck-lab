@@ -9,7 +9,7 @@ public interface DemoTargetPort {
 
     enum OrderOutcome { ORDERED, SOLD_OUT, ERROR }
 
-    record Gauges(Long heapMb, Integer dbWaiting) {
+    record Gauges(Long heapMb, Integer dbWaiting, long uptimeMs) {
     }
 
     void resetEvent(int stock);

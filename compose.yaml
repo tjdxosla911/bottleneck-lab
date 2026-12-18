@@ -54,6 +54,7 @@ services:
       LAB_ADMIN_TOKEN: ${LAB_ADMIN_TOKEN}
       JAVA_TOOL_OPTIONS: -XX:+ExitOnOutOfMemoryError
       SPRING_FLYWAY_ENABLED: "false"
+      LAB_WATCHDOG_UNRESPONSIVE_SECONDS: "15"
     mem_limit: 2g
     cpus: 2.0
 

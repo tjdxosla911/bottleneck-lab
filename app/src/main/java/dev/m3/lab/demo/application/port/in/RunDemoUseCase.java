@@ -15,6 +15,12 @@ public interface RunDemoUseCase {
      */
     void run(DemoScenario scenario, Variant variant, Consumer<DemoSample> samples);
 
+    /** Whether the demo server answers right now, and for how long it has been running (0 when down). */
+    TargetStatus targetStatus();
+
+    record TargetStatus(boolean up, long uptimeMs) {
+    }
+
     class DemoBusyException extends RuntimeException {
         public DemoBusyException() {
             super("a demo is already running", null, false, false);
