@@ -52,46 +52,35 @@ code{font-family:ui-monospace,Menlo,monospace;font-size:.92em;overflow-wrap:anyw
     <h2>SI에서 흔한 구조 vs 이 프로젝트의 헥사고날</h2>
     <p>같은 기능(Lab 2 엑셀 다운로드)을 두 구조로 놓고 비교합니다. 왼쪽이 틀린 게 아니라, <b>무엇을 바꾸기 쉬운가</b>가 다릅니다.</p>
     <div class="vs">
-      <div class="vs-col si">
-        <div class="vs-head"><span class="vs-tag">SI 레이어드 (MVC)</span><b>Controller → Service → Repository</b></div>
-        <div class="vs-flow">
-          <div class="vf">ExcelController</div><i>↓</i>
-          <div class="vf hot">ExcelService<small>조회 · 엑셀 생성 · 동시성 제어를 직접</small></div><i>↓</i>
-          <div class="vf">TaskRepository (JPA) · XSSFWorkbook (POI)</div><i>↓</i>
-          <div class="vf db">DB</div>
-        </div>
-        <p class="vs-cap">의존이 위에서 아래로 흐릅니다. 서비스가 JPA와 POI를 <b>직접</b> 압니다.</p>
-<pre class="code"><code>excel/
- ├ ExcelController.java
- ├ ExcelService.java
- ├ TaskRepository.java
- └ Task.java          (@Entity)
-config/
- ├ DataSourceConfig.java
- └ QuerydslConfig.java</code></pre>
-<pre class="code"><code>@Service
-public class ExcelService {
-  // JPA 직접
-  private final TaskRepository repo;
+      <div class="vs-cell si vs-head"><span class="vs-tag">SI 레이어드 (MVC)</span><b>Controller → Service → Repository</b></div>
+      <div class="vs-cell hex vs-head"><span class="vs-tag">헥사고날</span><b>Adapter → Port ← Service</b></div>
 
-  void export(OutputStream out) {
-    // 엔티티 통째로
-    var all = repo.findAll();
-    // POI 직접
-    var wb = new XSSFWorkbook();
-    ...</code></pre>
-      </div>
-      <div class="vs-col hex">
-        <div class="vs-head"><span class="vs-tag">헥사고날 (Ports &amp; Adapters)</span><b>Adapter → Port ← Service</b></div>
-        <div class="vs-flow">
-          <div class="vf">adapter/in/web · ExcelExportController</div><i>↓ 호출</i>
-          <div class="vf port">port/in · ExportTasksUseCase</div><i>↓ 구현</i>
-          <div class="vf core">StreamingExportService<small>일의 순서만 안다</small></div><i>↓ 부탁</i>
-          <div class="vf port">port/out · StreamTaskRowsPort · SpreadsheetPort</div><i>↑ 구현</i>
-          <div class="vf">adapter/out · QueryDSL 스트리밍 · SXSSF</div>
-        </div>
-        <p class="vs-cap">모든 의존이 <b>안쪽(서비스)</b>을 향합니다. 서비스는 인터페이스만 압니다.</p>
-<pre class="code"><code>excel/
+      <div class="vs-cell si"><div class="vs-flow">
+        <div class="vf">ExcelController</div><i>↓</i>
+        <div class="vf hot">ExcelService<small>조회 · 엑셀 생성 · 동시성 제어 직접</small></div><i>↓</i>
+        <div class="vf">TaskRepository (JPA)<br>XSSFWorkbook (POI)</div><i>↓</i>
+        <div class="vf db">DB</div>
+      </div></div>
+      <div class="vs-cell hex"><div class="vs-flow">
+        <div class="vf">adapter/in/web<small>ExcelExportController</small></div><i>↓ 호출</i>
+        <div class="vf port">port/in<small>ExportTasksUseCase</small></div><i>↓ 구현</i>
+        <div class="vf core">StreamingExportService<small>일의 순서만 안다</small></div><i>↓ 부탁</i>
+        <div class="vf port">port/out<small>StreamTaskRowsPort · SpreadsheetPort</small></div><i>↑ 구현</i>
+        <div class="vf">adapter/out<small>QueryDSL 스트리밍 · SXSSF</small></div>
+      </div></div>
+
+      <div class="vs-cell si vs-cap">의존이 위에서 아래로. 서비스가 JPA·POI를 <b>직접</b> 안다.</div>
+      <div class="vs-cell hex vs-cap">모든 의존이 <b>안쪽</b>으로. 서비스는 인터페이스만 안다.</div>
+
+      <div class="vs-cell si"><pre class="code"><code>excel/
+ ├ ExcelController
+ ├ ExcelService
+ ├ TaskRepository
+ └ Task (@Entity)
+config/
+ ├ DataSourceConfig
+ └ QuerydslConfig</code></pre></div>
+      <div class="vs-cell hex"><pre class="code"><code>excel/
  ├ domain/
  ├ application/
  │  ├ port/in/
@@ -100,18 +89,29 @@ public class ExcelService {
  └ adapter/
     ├ in/web/
     └ out/
-       ├ persistence/  (QueryDSL)
-       └ spreadsheet/  (XSSF·SXSSF)
-global/   (공통 설정은 한곳에)
- ├ config/
- └ web/</code></pre>
-<pre class="code"><code>public class StreamingExportService
-    implements ExportTasksUseCase {
+global/ (공통 설정)</code></pre></div>
+
+      <div class="vs-cell si"><pre class="code"><code>@Service
+class ExcelService {
+  // JPA 직접
+  TaskRepository repo;
+
+  void export(out) {
+    // 엔티티 통째로
+    var all = repo.findAll();
+    // POI 직접
+    var wb = new XSSFWorkbook();
+  }
+}</code></pre></div>
+      <div class="vs-cell hex"><pre class="code"><code>class StreamingExportService
+  implements ExportTasksUseCase {
   // 둘 다 인터페이스
-  private final StreamTaskRowsPort streamRows;
-  private final SpreadsheetPort spreadsheet;
-  ...</code></pre>
-      </div>
+  StreamTaskRowsPort rows;
+  SpreadsheetPort sheet;
+
+  // XSSF→SXSSF 교체해도
+  // 이 클래스는 안 바뀜
+}</code></pre></div>
     </div>
     <div class="table-wrap"><table class="vs-table">
       <thead><tr><th></th><th>SI 레이어드</th><th>헥사고날</th></tr></thead>
