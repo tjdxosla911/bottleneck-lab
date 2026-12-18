@@ -49,83 +49,77 @@ code{font-family:ui-monospace,Menlo,monospace;font-size:.92em;overflow-wrap:anyw
        차이는 바깥에 꽂는 어댑터에 있습니다.</p>
   </div>
   <section>
-    <h2>SI에서 흔한 구조 vs 이 프로젝트의 헥사고날</h2>
-    <p>같은 기능(Lab 2 엑셀 다운로드)을 두 구조로 놓고 비교합니다. 왼쪽이 틀린 게 아니라, <b>무엇을 바꾸기 쉬운가</b>가 다릅니다.</p>
-    <div class="vs">
-      <div class="vs-cell si vs-head"><span class="vs-tag">SI 레이어드 (MVC)</span><b>Controller → Service → Repository</b></div>
-      <div class="vs-cell hex vs-head"><span class="vs-tag">헥사고날</span><b>Adapter → Port ← Service</b></div>
+    <h2>SI 구조 vs 헥사고날</h2>
+    <p class="lead">같은 기능(엑셀 다운로드), 다른 구조. 핵심은 <b>성능 개선을 어디에 넣느냐</b>입니다.</p>
 
-      <div class="vs-cell si"><div class="vs-flow">
-        <div class="vf">ExcelController</div><i>↓</i>
-        <div class="vf hot">ExcelService<small>조회 · 엑셀 생성 · 동시성 제어 직접</small></div><i>↓</i>
-        <div class="vf">TaskRepository (JPA)<br>XSSFWorkbook (POI)</div><i>↓</i>
-        <div class="vf db">DB</div>
-      </div></div>
-      <div class="vs-cell hex"><div class="vs-flow">
-        <div class="vf">adapter/in/web<small>ExcelExportController</small></div><i>↓ 호출</i>
-        <div class="vf port">port/in<small>ExportTasksUseCase</small></div><i>↓ 구현</i>
-        <div class="vf core">StreamingExportService<small>일의 순서만 안다</small></div><i>↓ 부탁</i>
-        <div class="vf port">port/out<small>StreamTaskRowsPort · SpreadsheetPort</small></div><i>↑ 구현</i>
-        <div class="vf">adapter/out<small>QueryDSL 스트리밍 · SXSSF</small></div>
-      </div></div>
+    <div class="arch-cmp">
+      <div class="cmp-card si">
+        <div class="cmp-band"><small>SI 레이어드 (MVC)</small>Controller → Service → Repository</div>
+        <div class="cmp-body">
+          <div class="dg">
+            <div class="dg-box">Controller</div><div class="dg-ar">↓</div>
+            <div class="dg-box hot">Service<small>JPA · POI를 직접 사용</small></div><div class="dg-ar">↓</div>
+            <div class="dg-box">JPA · POI</div><div class="dg-ar">↓</div>
+            <div class="dg-box db">DB</div>
+          </div>
+          <ul class="pts">
+            <li class="ok">파일이 적고 익숙하다</li>
+            <li class="no">기술을 바꾸면 서비스를 고친다</li>
+            <li class="no">테스트에 DB가 필요하다</li>
+          </ul>
+        </div>
+      </div>
 
-      <div class="vs-cell si vs-cap">의존이 위에서 아래로. 서비스가 JPA·POI를 <b>직접</b> 안다.</div>
-      <div class="vs-cell hex vs-cap">모든 의존이 <b>안쪽</b>으로. 서비스는 인터페이스만 안다.</div>
+      <div class="cmp-vs">VS</div>
 
-      <div class="vs-cell si"><pre class="code"><code>excel/
- ├ ExcelController
- ├ ExcelService
- ├ TaskRepository
- └ Task (@Entity)
-config/
- ├ DataSourceConfig
- └ QuerydslConfig</code></pre></div>
-      <div class="vs-cell hex"><pre class="code"><code>excel/
- ├ domain/
- ├ application/
- │  ├ port/in/
- │  ├ port/out/
- │  └ service/
- └ adapter/
-    ├ in/web/
-    └ out/
-global/ (공통 설정)</code></pre></div>
-
-      <div class="vs-cell si"><pre class="code"><code>@Service
-class ExcelService {
-  // JPA 직접
-  TaskRepository repo;
-
-  void export(out) {
-    // 엔티티 통째로
-    var all = repo.findAll();
-    // POI 직접
-    var wb = new XSSFWorkbook();
-  }
-}</code></pre></div>
-      <div class="vs-cell hex"><pre class="code"><code>class StreamingExportService
-  implements ExportTasksUseCase {
-  // 둘 다 인터페이스
-  StreamTaskRowsPort rows;
-  SpreadsheetPort sheet;
-
-  // XSSF→SXSSF 교체해도
-  // 이 클래스는 안 바뀜
-}</code></pre></div>
+      <div class="cmp-card hex">
+        <div class="cmp-band"><small>헥사고날 (Ports &amp; Adapters)</small>Adapter → Port ← Service</div>
+        <div class="cmp-body">
+          <div class="dg">
+            <div class="dg-box">Controller</div><div class="dg-ar">↓</div>
+            <div class="dg-box port">port / in</div><div class="dg-ar">↓</div>
+            <div class="dg-box core">Service<small>인터페이스만 안다</small></div><div class="dg-ar">↓</div>
+            <div class="dg-box port">port / out</div><div class="dg-ar">↑</div>
+            <div class="dg-box">JPA · POI 어댑터<small>갈아 끼우는 부품</small></div>
+          </div>
+          <ul class="pts">
+            <li class="ok">기술을 바꾸면 어댑터만 교체</li>
+            <li class="ok">가짜 포트로 DB 없이 테스트</li>
+            <li class="no">파일과 개념이 많다</li>
+          </ul>
+        </div>
+      </div>
     </div>
-    <div class="table-wrap"><table class="vs-table">
-      <thead><tr><th></th><th>SI 레이어드</th><th>헥사고날</th></tr></thead>
-      <tbody>
-        <tr><td>XSSF → SXSSF 교체</td><td>서비스 코드를 열어 고침</td><td>어댑터만 바꿔 끼움, 서비스는 그대로</td></tr>
-        <tr><td>Before/After 공존</td><td><code>if (before)</code> 분기나 서비스 복붙</td><td>같은 포트의 두 구현, 분기문 없음</td></tr>
-        <tr><td>단위 테스트</td><td>DB·POI가 있어야 하거나 Mock 범벅</td><td>가짜 포트로 DB 없이 (1,000명 동시 주문 테스트)</td></tr>
-        <tr><td>규칙 지키기</td><td>코드 리뷰와 사람의 눈</td><td>ArchUnit 테스트가 빌드에서 막음</td></tr>
-        <tr><td>파일 수 · 진입 장벽</td><td><b>적고 익숙함</b></td><td>많음 (포트·어댑터·매핑)</td></tr>
-        <tr><td>잘 맞는 곳</td><td>CRUD 위주, 짧은 납기, 팀 전체가 익숙한 구조</td><td>외부 기술이 자주 바뀌거나, 병목 대응처럼 구현을 갈아끼울 일이 많은 곳</td></tr>
-      </tbody>
-    </table></div>
-    <p class="quote">SI 구조로도 같은 성능 개선은 됩니다. 차이는 개선을 <b>어디에</b> 넣느냐입니다.
-       레이어드에서는 서비스 안을 고치고, 헥사고날에서는 바깥 어댑터를 교체합니다. 그래서 Before와 After를 나란히 살려 두고 같은 조건으로 잴 수 있었습니다.</p>
+
+    <div class="crows">
+      <div class="cr-h si">SI 레이어드</div><div></div><div class="cr-h hex">헥사고날</div>
+      <div class="cr-l">서비스 코드 수정</div><div class="cr-k">기술 교체</div><div class="cr-r">어댑터만 교체</div>
+      <div class="cr-l"><code>if</code> 분기 · 복붙</div><div class="cr-k">Before / After</div><div class="cr-r">같은 포트의 구현 2개</div>
+      <div class="cr-l">DB · Mock 필요</div><div class="cr-k">테스트</div><div class="cr-r">가짜 포트로 바로</div>
+      <div class="cr-l">코드 리뷰</div><div class="cr-k">규칙 지키기</div><div class="cr-r">ArchUnit이 빌드에서 차단</div>
+      <div class="cr-l">CRUD · 짧은 납기</div><div class="cr-k">잘 맞는 곳</div><div class="cr-r">기술 교체가 잦은 곳</div>
+    </div>
+
+    <details class="cmp-code">
+      <summary>코드로 비교해 보기</summary>
+      <div class="cmp-code-grid">
+<pre class="code"><code>@Service
+class ExcelService {
+  TaskRepository repo;           // JPA 직접
+
+  void export(OutputStream out) {
+    var all = repo.findAll();    // 엔티티 통째로
+    var wb = new XSSFWorkbook(); // POI 직접
+  }
+}</code></pre>
+<pre class="code"><code>class StreamingExportService implements ExportTasksUseCase {
+  StreamTaskRowsPort rows;       // 인터페이스
+  SpreadsheetPort sheet;         // 인터페이스
+
+  // XSSF → SXSSF로 바꿔도 이 클래스는 그대로
+}</code></pre>
+      </div>
+    </details>
   </section>
   <section>
     <h2>port in은 "부르는 문", port out은 "부탁하는 문"</h2>
