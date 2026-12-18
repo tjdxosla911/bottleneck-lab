@@ -57,6 +57,24 @@
                   {"key":"screenFailTotal","over":0,"text":"다른 화면 요청 실패"}]}</script>
     </div>
   </section>
+  <section>
+    <h2>서버가 죽으면? 스스로 살아납니다</h2>
+    <p>Before 시연은 데모 서버를 일부러 한계까지 밀어붙입니다. 멈추는 방식은 두 가지이고, 둘 다 사람 손 없이 복구됩니다.</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th>상황</th><th>감지</th><th>복구</th></tr></thead>
+      <tbody>
+        <tr><td>메모리 고갈 (OutOfMemoryError)</td><td>JVM 옵션 <code>ExitOnOutOfMemoryError</code></td><td>즉시 종료 → Docker 재시작 정책이 다시 띄움</td></tr>
+        <tr><td>살아는 있는데 응답 없음 (GC 폭주, 풀 고갈)</td><td>앱이 2초마다 자기 liveness를 확인</td><td>15초 무응답이면 스스로 종료 → 재시작 (사이트 서버는 60초)</td></tr>
+      </tbody>
+    </table></div>
+    <p>그 사이 화면에는 <b>과부하 감지 → 안전하게 종료 후 재시작 → 복구 완료</b> 팝업이 뜨고 중단 시간이 표시됩니다.
+       재시작 없이 부하가 풀린 경우에는 "정상 복구"로 구분해서, 일어나지 않은 재시작을 했다고 말하지 않습니다.</p>
+    <p class="note">Docker 헬스체크는 "unhealthy" 표시만 하고 재시작하지 않습니다. Docker 소켓을 쥔 autoheal 컨테이너 대신, 권한이 필요 없는 앱 내부 감시를 택했습니다.
+       근거: <a href="https://github.com/tjdxosla911/bottleneck-lab/blob/main/docs/adr/0002-self-healing.md" target="_blank" rel="noopener">ADR-0002</a> ·
+       <a href="https://github.com/tjdxosla911/bottleneck-lab/blob/main/app/src/main/java/dev/m3/lab/global/support/SelfWatchdog.java" target="_blank" rel="noopener">SelfWatchdog.java</a> ·
+       <a href="https://github.com/tjdxosla911/bottleneck-lab/blob/main/app/src/main/resources/static/js/popup.js" target="_blank" rel="noopener">popup.js</a> ·
+       <a href="https://github.com/tjdxosla911/bottleneck-lab/blob/main/app/src/main/java/dev/m3/lab/global/web/PublicExposureFilter.java" target="_blank" rel="noopener">PublicExposureFilter.java</a></p>
+  </section>
 </main>
 <footer th:replace="~{layout :: footer}"></footer>
 <script th:src="@{/js/monitor.js}"></script>

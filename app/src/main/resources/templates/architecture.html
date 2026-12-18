@@ -189,6 +189,16 @@ code{font-family:ui-monospace,Menlo,monospace;font-size:.92em;overflow-wrap:anyw
     <p class="note">근거 문서: <a href="https://github.com/tjdxosla911/bottleneck-lab/blob/main/docs/adr/0001-hexagonal-architecture.md" target="_blank" rel="noopener">ADR-0001</a> ·
        <a href="https://github.com/tjdxosla911/bottleneck-lab/blob/main/app/src/test/java/dev/m3/lab/architecture/HexagonalArchitectureTest.java" target="_blank" rel="noopener">HexagonalArchitectureTest.java</a></p>
   </section>
+  <section>
+    <h2>장애 대응: 공개 서버를 지키는 장치</h2>
+    <ul>
+      <li><b>부하 API 차단:</b> 인터넷에서 온 요청은 주문·엑셀 다운로드에 시연 토큰이 필요하고, 내부 지표는 보이지 않습니다.</li>
+      <li><b>격리:</b> 라이브 시연은 별도 데모 서버(메모리 2GB, CPU 2코어)에서만 돌아서 사이트는 영향을 받지 않습니다.</li>
+      <li><b>자가 복구:</b> 메모리 고갈이면 즉시 종료, 응답 없음이 이어지면 스스로 종료 → Docker가 재시작합니다.</li>
+      <li><b>보이는 복구:</b> 과부하 감지 → 재시작 → 복구 완료 팝업과 중단 시간이 화면에 표시됩니다.</li>
+    </ul>
+    <p class="note">근거: <a href="https://github.com/tjdxosla911/bottleneck-lab/blob/main/docs/adr/0002-self-healing.md" target="_blank" rel="noopener">ADR-0002</a> · 직접 보기: <a href="/live">라이브 시연</a></p>
+  </section>
 </main>
 <footer th:replace="~{layout :: footer}"></footer>
 </body>

@@ -18,6 +18,9 @@ Thymeleaf · k6 · Docker Compose · ArchUnit
 Hexagonal (ports and adapters), one hexagon per lab. Before/After are two strategies of the same
 use case, so the fix shows up as an adapter swap. See [ADR-0001](docs/adr/0001-hexagonal-architecture.md).
 
+The public server heals itself: OOM exits cleanly, a self-watchdog halts a hung JVM, Docker restarts it,
+and the page shows an overload → restart → recovered popup. See [ADR-0002](docs/adr/0002-self-healing.md).
+
 ```
 dev.m3.lab
 ├── event/    Lab 1  domain · application(port/in, port/out, service) · adapter(in/web, out/persistence|redis|payment|pool)
