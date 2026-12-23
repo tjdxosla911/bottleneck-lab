@@ -1,0 +1,152 @@
+{
+  "lab": "workload-scale",
+  "at": "2026-12-23T14:57:21+0900",
+  "host": "4 cores, k6 on the same machine",
+  "tasks": 100000,
+  "condition": {
+    "itemsPerTask": "10~100",
+    "workItems": 5472305,
+    "seedSec": 17.8
+  },
+  "before": {
+    "batch": {
+      "ms": 1943,
+      "itemsRead": 5472305,
+      "rowsWritten": 105051
+    }
+  },
+  "after": {
+    "save": {
+      "ms": 9.35,
+      "itemsRead": 78,
+      "nodesRead": 170,
+      "rowsWritten": 4
+    },
+    "ops": {
+      "add": 10.46,
+      "deactivate": 10.69,
+      "delete": 9.25,
+      "clear": 9.6,
+      "mismatches": 0
+    }
+  },
+  "throughput": {
+    "mode": "random",
+    "lock": "path",
+    "stageSec": 15,
+    "stages": [
+      {
+        "targetRps": 50,
+        "sent": 751,
+        "achievedRps": 50,
+        "dropped": 0,
+        "errors": 0,
+        "p50Ms": 18,
+        "p95Ms": 24,
+        "p99Ms": 27
+      },
+      {
+        "targetRps": 100,
+        "sent": 1501,
+        "achievedRps": 100,
+        "dropped": 0,
+        "errors": 0,
+        "p50Ms": 12,
+        "p95Ms": 18,
+        "p99Ms": 22
+      },
+      {
+        "targetRps": 200,
+        "sent": 3000,
+        "achievedRps": 200,
+        "dropped": 0,
+        "errors": 0,
+        "p50Ms": 7,
+        "p95Ms": 67,
+        "p99Ms": 147
+      },
+      {
+        "targetRps": 400,
+        "sent": 4808,
+        "achievedRps": 321,
+        "dropped": 1173,
+        "errors": 0,
+        "p50Ms": 3677,
+        "p95Ms": 6883,
+        "p99Ms": 8208
+      },
+      {
+        "targetRps": 800,
+        "sent": 4213,
+        "achievedRps": 281,
+        "dropped": 7659,
+        "errors": 0,
+        "p50Ms": 8964,
+        "p95Ms": 10239,
+        "p99Ms": 10508
+      }
+    ],
+    "mismatches": 0
+  },
+  "contention": {
+    "path": {
+      "mode": "hot",
+      "lock": "path",
+      "stageSec": 15,
+      "stages": [
+        {
+          "targetRps": 200,
+          "sent": 2452,
+          "achievedRps": 163,
+          "dropped": 549,
+          "errors": 0,
+          "p50Ms": 3332,
+          "p95Ms": 6890,
+          "p99Ms": 7263
+        }
+      ],
+      "mismatches": 0
+    },
+    "none": {
+      "mode": "hot",
+      "lock": "none",
+      "stageSec": 15,
+      "stages": [
+        {
+          "targetRps": 200,
+          "sent": 2983,
+          "achievedRps": 199,
+          "dropped": 18,
+          "errors": 0,
+          "p50Ms": 9,
+          "p95Ms": 1364,
+          "p99Ms": 1620
+        }
+      ],
+      "mismatches": 7
+    }
+  },
+  "scale": [
+    {
+      "itemsPerTask": 10,
+      "workItems": 995000,
+      "batchMs": 911,
+      "saveMs": 13.41,
+      "saveItemsRead": 10
+    },
+    {
+      "itemsPerTask": 50,
+      "workItems": 4975000,
+      "batchMs": 1856,
+      "saveMs": 12.84,
+      "saveItemsRead": 50
+    },
+    {
+      "itemsPerTask": 100,
+      "workItems": 9950000,
+      "batchMs": 2886,
+      "saveMs": 5.93,
+      "saveItemsRead": 100
+    }
+  ]
+}
