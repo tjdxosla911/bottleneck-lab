@@ -145,7 +145,7 @@ details pre{background:#f9fafb;border:1px solid var(--line);padding:10px;border-
 .cmp-code-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:12px}
 .cmp-code-grid pre.code{margin:0;font-size:13px;overflow-x:auto}
 /* about */
-.ab-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;padding-bottom:40px}
+.ab-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;padding-bottom:40px}
 .ab-stats div{border:1px solid var(--line);border-radius:14px;padding:20px;background:var(--bg)}
 .ab-stats b{display:block;font-size:28px;color:var(--accent)}
 .ab-stats span{color:var(--muted);font-size:14px}
