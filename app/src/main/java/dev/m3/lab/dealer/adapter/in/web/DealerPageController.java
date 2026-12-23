@@ -25,10 +25,9 @@ public class DealerPageController {
     public String page(Model model) {
         Map<String, Object> run = benchResults.loadSingle("dealer-dashboard");
         model.addAttribute("run", run);
-        model.addAttribute("main", run.get("scale") instanceof List<?> scale ? scale.stream()
-                .filter(s -> s instanceof Map<?, ?> m && Integer.valueOf(100).equals(m.get("dealers")))
-                .findFirst().orElse(null) : null);
-        model.addAttribute("scale", index(run.get("scale"), m -> String.valueOf(m.get("dealers"))));
+        Map<String, Map<?, ?>> scale = index(run.get("scale"), m -> String.valueOf(m.get("dealers")));
+        model.addAttribute("main", scale.get(String.valueOf(run.get("rushDealers"))));
+        model.addAttribute("scale", scale);
         model.addAttribute("rush", index(run.get("rush"), m -> m.get("variant") + "-" + m.get("users")));
         model.addAttribute("sqlBefore", DashboardVariant.BEFORE.sql());
         model.addAttribute("sqlAfter", DashboardVariant.AFTER.sql());

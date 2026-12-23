@@ -2,13 +2,20 @@ package dev.m3.lab.progress.adapter.out.persistence;
 
 import dev.m3.lab.progress.application.port.out.WorkItemPort;
 import dev.m3.lab.progress.application.port.out.WorkloadBatchPort;
+import dev.m3.lab.progress.application.port.out.WorkloadDataPort;
 import dev.m3.lab.progress.application.port.out.WorkloadTreePort;
 import dev.m3.lab.progress.domain.WorkItemRollup.Child;
 import dev.m3.lab.progress.domain.WorkItemRollup.Item;
+import org.springframework.core.io.ClassPathResource;
+import org.springframework.jdbc.core.ConnectionCallback;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Component;
 
+import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.math.BigDecimal;
+import java.nio.charset.StandardCharsets;
+import java.sql.Statement;
 import java.util.List;
 import java.util.NoSuchElementException;
 
@@ -17,7 +24,7 @@ import java.util.NoSuchElementException;
  * indexed single-row statements. Rounding in SQL matches the domain: ROUND(x, 6) is HALF_UP for these values.
  */
 @Component
-class WorkloadJdbcAdapter implements WorkItemPort, WorkloadTreePort, WorkloadBatchPort {
+class WorkloadJdbcAdapter implements WorkItemPort, WorkloadTreePort, WorkloadBatchPort, WorkloadDataPort {
 
     private final JdbcTemplate jdbc;
     private int lastRowsWritten;
@@ -138,5 +145,55 @@ class WorkloadJdbcAdapter implements WorkItemPort, WorkloadTreePort, WorkloadBat
                 LEFT JOIN wl_batch b ON b.node_id = n.id LEFT JOIN wl_progress p ON p.node_id = n.id
                 WHERE b.percent IS DISTINCT FROM p.percent""", Long.class);
         return n == null ? 0 : n;
+    }
+
+    // ---- benchmark data (token-protected endpoints)
+
+    /** One connection for the whole script: setseed() only holds within a session. */
+    @Override
+    public void reseed(int min, int max) {
+        String script;
+        try {
+            script = new ClassPathResource("progress/seed-workload.sql").getContentAsString(StandardCharsets.UTF_8);
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
+        String sql = script.replaceAll("(?m)^--.*\\n", "")
+                .replace(":min", Integer.toString(min)).replace(":max", Integer.toString(max));
+        jdbc.execute((ConnectionCallback<Void>) con -> {
+            try (Statement st = con.createStatement()) {
+                for (String statement : sql.split(";\\s*\\n")) {
+                    if (!statement.isBlank()) st.execute(statement.strip());
+                }
+            }
+            return null;
+        });
+    }
+
+    @Override
+    public long leafTasks() {
+        return jdbc.queryForObject("SELECT count(*) FROM wl_node n WHERE NOT EXISTS (SELECT 1 FROM wl_node c WHERE c.parent_id = n.id)",
+                Long.class);
+    }
+
+    @Override
+    public long workItems() {
+        return jdbc.queryForObject("SELECT count(*) FROM work_item", Long.class);
+    }
+
+    @Override
+    public long taskOf(long itemId) {
+        return taskOf(jdbc.queryForList("SELECT task_id FROM work_item WHERE id = ?", Long.class, itemId), itemId);
+    }
+
+    @Override
+    public List<Long> itemsOfTask(long taskId) {
+        return jdbc.queryForList("SELECT id FROM work_item WHERE task_id = ? ORDER BY id", Long.class, taskId);
+    }
+
+    @Override
+    public List<Long> itemsUnder(long parentNodeId) {
+        return jdbc.queryForList("SELECT w.id FROM work_item w JOIN wl_node t ON t.id = w.task_id WHERE t.parent_id = ? ORDER BY w.id",
+                Long.class, parentNodeId);
     }
 }

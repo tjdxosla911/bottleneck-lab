@@ -15,6 +15,24 @@ services:
       interval: 5s
       retries: 20
 
+  # Lab 5 only: the real project ran on Oracle, so this lab does too. Oracle Database Free (2 CPU threads, 2 GB RAM cap).
+  oracle:
+    image: gvenzl/oracle-free:23-slim-faststart
+    container_name: lab-oracle
+    restart: unless-stopped
+    environment:
+      ORACLE_PASSWORD: ${ORACLE_PASSWORD}
+      APP_USER: lab
+      APP_USER_PASSWORD: ${ORACLE_PASSWORD}
+    volumes:
+      - oracle_data:/opt/oracle/oradata
+      - ./oracle/init:/container-entrypoint-initdb.d:ro
+    mem_limit: 3g
+    healthcheck:
+      test: ["CMD", "healthcheck.sh"]
+      interval: 10s
+      retries: 30
+
   redis:
     image: redis:8-alpine
     container_name: lab-redis
@@ -33,6 +51,7 @@ services:
     environment:
       DB_PASSWORD: ${DB_PASSWORD}
       LAB_ADMIN_TOKEN: ${LAB_ADMIN_TOKEN}
+      ORACLE_PASSWORD: ${ORACLE_PASSWORD}
     mem_limit: 2g
     volumes:
       - ./bench/results:/results:ro
@@ -52,6 +71,7 @@ services:
     environment:
       DB_PASSWORD: ${DB_PASSWORD}
       LAB_ADMIN_TOKEN: ${LAB_ADMIN_TOKEN}
+      ORACLE_PASSWORD: ${ORACLE_PASSWORD}
       JAVA_TOOL_OPTIONS: -XX:+ExitOnOutOfMemoryError
       SPRING_FLYWAY_ENABLED: "false"
       LAB_WATCHDOG_UNRESPONSIVE_SECONDS: "15"
@@ -60,3 +80,4 @@ services:
 
 volumes:
   db_data:
+  oracle_data:

@@ -28,6 +28,7 @@ dependencies {
 	implementation 'org.flywaydb:flyway-database-postgresql'
 	runtimeOnly 'io.micrometer:micrometer-registry-prometheus'
 	runtimeOnly 'org.postgresql:postgresql'
+	runtimeOnly 'com.oracle.database.jdbc:ojdbc11'
 	implementation 'org.apache.poi:poi-ooxml:5.4.1'
 	implementation 'io.github.openfeign.querydsl:querydsl-jpa:7.0'
 	annotationProcessor 'io.github.openfeign.querydsl:querydsl-apt:7.0:jpa'

@@ -1,4 +1,4 @@
--- Usage: psql -v min=10 -v max=100 -f seed-workload.sql
+-- Run by the app (POST /lab/progress/workload/seed?min=10&max=100, token-protected) on one connection, so setseed holds.
 -- Each task gets min..max linked work items (deterministic per task); 1 task in 200 gets none.
 -- Progress is a workflow-stage value; about 8% are not started (NULL) and 5% are inactive.
 SELECT setseed(0.42);

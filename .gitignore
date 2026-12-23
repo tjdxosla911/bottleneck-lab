@@ -5,3 +5,4 @@ app/.gradle/
 *.iml
 bench/results/.raw-*
 app/src/main/resources/static/files/resume.pdf
+bench/results/quick/

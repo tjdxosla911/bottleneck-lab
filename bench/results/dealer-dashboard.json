@@ -1,148 +1,18 @@
-{
- "lab": "dealer-dashboard",
- "at": "2026-12-23 23:23",
- "cpus": 4,
- "pool": 10,
- "scale": [
-  {
-   "dealers": 50,
-   "seedSeconds": 27.0,
-   "jobs": 278400,
-   "assignments": 2498544,
-   "payments": 834066,
-   "paymentsThisMonth": 13950,
-   "beforeMs": 1651.1,
-   "beforeBlocks": 562219,
-   "afterMs": 39.3,
-   "afterBlocks": 9329,
-   "sameRows": true
-  },
-  {
-   "dealers": 200,
-   "seedSeconds": 105.8,
-   "jobs": 1113600,
-   "assignments": 10015344,
-   "payments": 3339666,
-   "paymentsThisMonth": 55800,
-   "beforeMs": 8315.9,
-   "beforeBlocks": 5044743,
-   "afterMs": 155.6,
-   "afterBlocks": 28138,
-   "sameRows": true
-  },
-  {
-   "dealers": 100,
-   "seedSeconds": 53.1,
-   "jobs": 556800,
-   "assignments": 5004144,
-   "payments": 1669266,
-   "paymentsThisMonth": 27900,
-   "beforeMs": 3315.3,
-   "beforeBlocks": 2082724,
-   "afterMs": 94.5,
-   "afterBlocks": 14024,
-   "sameRows": true
-  }
- ],
- "rush": [
-  {
-   "variant": "before",
-   "users": 1,
-   "ok": 1,
-   "errors": 0,
-   "p50Ms": 3316.0,
-   "p95Ms": 3316.0,
-   "maxMs": 3316.0
-  },
-  {
-   "variant": "before",
-   "users": 5,
-   "ok": 5,
-   "errors": 0,
-   "p50Ms": 4848.1,
-   "p95Ms": 5392.9,
-   "maxMs": 5392.9
-  },
-  {
-   "variant": "before",
-   "users": 10,
-   "ok": 10,
-   "errors": 0,
-   "p50Ms": 9349.4,
-   "p95Ms": 10022.9,
-   "maxMs": 10022.9
-  },
-  {
-   "variant": "before",
-   "users": 20,
-   "ok": 20,
-   "errors": 0,
-   "p50Ms": 16624.8,
-   "p95Ms": 19753.0,
-   "maxMs": 19753.0
-  },
-  {
-   "variant": "before",
-   "users": 50,
-   "ok": 36,
-   "errors": 14,
-   "p50Ms": 22500.9,
-   "p95Ms": 35934.4,
-   "maxMs": 35964.7
-  },
-  {
-   "variant": "after",
-   "users": 1,
-   "ok": 1,
-   "errors": 0,
-   "p50Ms": 106.6,
-   "p95Ms": 106.6,
-   "maxMs": 106.6
-  },
-  {
-   "variant": "after",
-   "users": 5,
-   "ok": 5,
-   "errors": 0,
-   "p50Ms": 258.8,
-   "p95Ms": 301.5,
-   "maxMs": 301.5
-  },
-  {
-   "variant": "after",
-   "users": 10,
-   "ok": 10,
-   "errors": 0,
-   "p50Ms": 434.7,
-   "p95Ms": 469.4,
-   "maxMs": 469.4
-  },
-  {
-   "variant": "after",
-   "users": 20,
-   "ok": 20,
-   "errors": 0,
-   "p50Ms": 700.4,
-   "p95Ms": 975.8,
-   "maxMs": 975.8
-  },
-  {
-   "variant": "after",
-   "users": 50,
-   "ok": 50,
-   "errors": 0,
-   "p50Ms": 1552.0,
-   "p95Ms": 2406.3,
-   "maxMs": 2461.6
-  },
-  {
-   "variant": "after",
-   "users": 100,
-   "ok": 100,
-   "errors": 0,
-   "p50Ms": 2645.8,
-   "p95Ms": 4726.7,
-   "maxMs": 4805.5
-  }
- ]
-}
+{"lab":"dealer-dashboard","at":"2026-12-23 15:23","runner":"bench/RunDealer.java","db":"Oracle Database Free 23ai","pool":10,"rushDealers":50,
+"scale":[
+{"dealers":30,"seedSeconds":29.3,"jobs":167040,"assignments":1496304,"payments":499986,"paymentsThisMonth":8370,"beforeMs":1478.1,"beforeBlocks":104762,"afterMs":43.0,"afterBlocks":5034,"sameRows":true},
+{"dealers":100,"seedSeconds":95.8,"jobs":556800,"assignments":5004144,"payments":1669266,"paymentsThisMonth":27900,"beforeMs":14849.9,"beforeBlocks":1070716,"afterMs":170.0,"afterBlocks":16778,"sameRows":true},
+{"dealers":50,"seedSeconds":45.3,"jobs":278400,"assignments":2498544,"payments":834066,"paymentsThisMonth":13950,"beforeMs":3750.0,"beforeBlocks":276620,"afterMs":71.0,"afterBlocks":8362,"sameRows":true}
+],
+"rush":[
+{"variant":"before","users":1,"ok":1,"errors":0,"p50Ms":3767.4,"p95Ms":3767.4,"maxMs":3767.4},
+{"variant":"before","users":5,"ok":5,"errors":0,"p50Ms":6482.8,"p95Ms":6605.5,"maxMs":6605.5},
+{"variant":"before","users":10,"ok":10,"errors":0,"p50Ms":18134.6,"p95Ms":18900.5,"maxMs":18900.5},
+{"variant":"before","users":20,"ok":20,"errors":0,"p50Ms":36807.3,"p95Ms":40500.6,"maxMs":40500.6},
+{"variant":"before","users":50,"ok":20,"errors":30,"p50Ms":34945.3,"p95Ms":38910.7,"maxMs":38910.7},
+{"variant":"after","users":1,"ok":1,"errors":0,"p50Ms":80.4,"p95Ms":80.4,"maxMs":80.4},
+{"variant":"after","users":5,"ok":5,"errors":0,"p50Ms":91.5,"p95Ms":131.0,"maxMs":131.0},
+{"variant":"after","users":10,"ok":10,"errors":0,"p50Ms":202.6,"p95Ms":245.5,"maxMs":245.5},
+{"variant":"after","users":20,"ok":20,"errors":0,"p50Ms":314.4,"p95Ms":497.0,"maxMs":497.0},
+{"variant":"after","users":50,"ok":50,"errors":0,"p50Ms":765.8,"p95Ms":1168.7,"maxMs":1206.5}
+]}

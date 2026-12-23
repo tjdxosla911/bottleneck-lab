@@ -132,18 +132,18 @@
     <div class="pg-heads">
       <div class="pg-head before">
         <small>Before · 전체 재계산 1회 (야간 배치 · 수동 실행)</small>
-        <b>1.9초</b>
+        <b>2.0초</b>
         <span>업무 547만 건을 모두 읽고 105,051행을 다시 씀 · 저장한 값은 다음 배치 때 반영</span>
       </div>
       <div class="pg-head active">
         <small>After · 업무 1건 저장</small>
-        <b>9ms</b>
-        <span>그 작업의 업무 78건 + 상위 노드 170개만 읽고 4행 갱신 · 저장 즉시 반영</span>
+        <b>6ms</b>
+        <span>그 작업의 업무 71건 + 상위 노드 170개만 읽고 4행 갱신 · 저장 즉시 반영</span>
       </div>
       <div class="pg-head active">
         <small>After · 동시 저장</small>
         <b>초당 200건</b>
-        <span>응답 p95 67ms · 오류 0건 · 끝난 뒤 전체 재계산과 비교해 불일치 0행</span>
+        <span>응답 p95 60ms · 오류 0건 · 끝난 뒤 전체 재계산과 비교해 불일치 0행</span>
       </div>
     </div>
 
@@ -152,9 +152,9 @@
       <table class="pg-table">
         <thead><tr><th>작업당 업무</th><th>연결 업무 전체</th><th>Before 전체 재계산</th><th>After 저장 1건</th><th>After가 읽은 업무</th></tr></thead>
         <tbody>
-          <tr><td>10건</td><td>99.5만 건</td><td class="bad">0.9초</td><td class="good">13ms</td><td>10건</td></tr>
-          <tr><td>50건</td><td>497.5만 건</td><td class="bad">1.9초</td><td class="good">13ms</td><td>50건</td></tr>
-          <tr><td>100건</td><td>995만 건</td><td class="bad">2.9초</td><td class="good">6ms</td><td>100건</td></tr>
+          <tr><td>10건</td><td>99.5만 건</td><td class="bad">1.0초</td><td class="good">8ms</td><td>10건</td></tr>
+          <tr><td>50건</td><td>497.5만 건</td><td class="bad">1.8초</td><td class="good">8ms</td><td>50건</td></tr>
+          <tr><td>100건</td><td>995만 건</td><td class="bad">2.8초</td><td class="good">6ms</td><td>100건</td></tr>
         </tbody>
       </table>
     </div>
@@ -165,19 +165,20 @@
       <table class="pg-table">
         <thead><tr><th>시나리오</th><th>처리량</th><th>응답 p95</th><th>전체 재계산과 불일치</th></tr></thead>
         <tbody>
-          <tr><td>무작위 업무 · 초당 50~200건</td><td class="good">요청 전부 처리</td><td class="good">18~67ms</td><td class="good">0행</td></tr>
-          <tr><td>무작위 업무 · 초당 400건 이상</td><td>초당 약 320건에서 포화</td><td class="bad">6.9~10.2초</td><td class="good">0행</td></tr>
-          <tr><td>한 그룹(작업 20건)에 초당 200건 몰림 · 경로 잠금</td><td>초당 163건</td><td class="bad">6.9초</td><td class="good">0행</td></tr>
-          <tr><td>같은 조건 · 잠금 없음</td><td>초당 199건</td><td>1.4초</td><td class="bad">7행 (갱신 유실)</td></tr>
+          <tr><td>무작위 업무 · 초당 50~200건</td><td class="good">요청 전부 처리</td><td class="good">18~60ms</td><td class="good">0행</td></tr>
+          <tr><td>무작위 업무 · 초당 400건 이상</td><td>초당 약 200건에서 포화</td><td class="bad">10.3~10.9초</td><td class="good">0행</td></tr>
+          <tr><td>한 그룹(작업 20건)에 초당 200건 몰림 · 경로 잠금</td><td>초당 105건</td><td class="bad">13.0초</td><td class="good">0행</td></tr>
+          <tr><td>같은 조건 · 잠금 없음</td><td>초당 136건</td><td>6.8초</td><td class="bad">8행 (갱신 유실)</td></tr>
         </tbody>
       </table>
     </div>
     <p class="note">같은 작업·같은 상위를 동시에 저장하면, 잠금이 없을 때 서로의 결과를 덮어써 값이 어긋납니다.
        After는 작업에서 루트 방향으로 한 노드씩 잠근 뒤 계산해, 몰리는 상황에서도 불일치 0행을 지킵니다.
-       모든 저장이 루트를 거치므로 초당 약 320건이 현재 한계이고, 다음 개선 대상입니다.</p>
+       모든 저장이 루트를 거치므로 초당 약 200건이 현재 한계이고, 다음 개선 대상입니다.
+       처리량은 서버가 응답한 건수를 첫 요청부터 마지막 응답까지의 시간으로 나눈 값이고, p95는 그 응답 시간의 95번째 백분위입니다.</p>
     <p class="note">실험 조건: 작업 10만 건, 작업당 업무 10~100건(작업 200건 중 1건은 업무 없음, 업무의 8%는 시작 전, 5%는 비활성). 부하 생성기도 같은 4코어 서버에서 실행했습니다.
        단순화: 업무 진척률은 업무마다 값 하나로 두었습니다(담당자별 진척률을 평균하는 단계는 생략).
-       측정: <a href="https://github.com/tjdxosla911/bottleneck-lab/blob/main/bench/run-workload.py" target="_blank" rel="noopener">bench/run-workload.py</a></p>
+       측정: <a href="https://github.com/tjdxosla911/bottleneck-lab/blob/main/bench/RunWorkload.java" target="_blank" rel="noopener">bench/RunWorkload.java</a> (Java 단일 파일, 부하 생성 포함)</p>
   </section>
 
   <section>

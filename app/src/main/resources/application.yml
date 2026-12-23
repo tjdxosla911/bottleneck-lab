@@ -47,6 +47,11 @@ server:
       tracking-modes: cookie
 lab:
   admin-token: ${LAB_ADMIN_TOKEN:}
+  # Lab 5 only (the real project ran on Oracle). Compose service "oracle".
+  oracle:
+    url: jdbc:oracle:thin:@//oracle:1521/FREEPDB1
+    username: lab
+    password: ${ORACLE_PASSWORD:}
   demo:
     target-url: ${LAB_DEMO_TARGET_URL:http://lab-demo:8080}
   event:

@@ -1,6 +1,7 @@
 package dev.m3.lab.progress.adapter.in.web;
 
 import dev.m3.lab.global.web.AdminTokenGuard;
+import dev.m3.lab.progress.application.port.in.ManageWorkloadDataUseCase;
 import dev.m3.lab.progress.application.port.in.RecalculateWorkloadUseCase;
 import dev.m3.lab.progress.application.port.in.SaveWorkItemUseCase;
 import dev.m3.lab.progress.application.port.in.SaveWorkItemUseCase.Change;
@@ -23,11 +24,14 @@ public class WorkloadLabController {
 
     private final SaveWorkItemUseCase save;
     private final RecalculateWorkloadUseCase batch;
+    private final ManageWorkloadDataUseCase data;
     private final AdminTokenGuard guard;
 
-    public WorkloadLabController(SaveWorkItemUseCase save, RecalculateWorkloadUseCase batch, AdminTokenGuard guard) {
+    public WorkloadLabController(SaveWorkItemUseCase save, RecalculateWorkloadUseCase batch, ManageWorkloadDataUseCase data,
+                                 AdminTokenGuard guard) {
         this.save = save;
         this.batch = batch;
+        this.data = data;
         this.guard = guard;
     }
 
@@ -79,6 +83,47 @@ public class WorkloadLabController {
         return guarded(token, () -> Map.of("mismatches", batch.mismatches()));
     }
 
+    // ---- benchmark data (bench/RunWorkload.java)
+
+    @PostMapping("/seed")
+    public ResponseEntity<Map<String, Object>> seed(@RequestParam int min, @RequestParam int max,
+                                                    @RequestHeader(value = "X-Lab-Token", required = false) String token) {
+        return guarded(token, () -> {
+            long t0 = System.nanoTime();
+            var size = data.reseed(min, max);
+            Map<String, Object> m = timed(t0);
+            m.put("tasks", size.tasks());
+            m.put("workItems", size.workItems());
+            return m;
+        });
+    }
+
+    @GetMapping("/size")
+    public ResponseEntity<Map<String, Object>> size(@RequestHeader(value = "X-Lab-Token", required = false) String token) {
+        return guarded(token, () -> {
+            var size = data.size();
+            return Map.of("tasks", size.tasks(), "workItems", size.workItems());
+        });
+    }
+
+    @GetMapping("/items/{itemId}/task")
+    public ResponseEntity<Map<String, Object>> taskOf(@PathVariable long itemId,
+                                                      @RequestHeader(value = "X-Lab-Token", required = false) String token) {
+        return guarded(token, () -> Map.of("taskId", data.taskOf(itemId)));
+    }
+
+    @GetMapping("/tasks/{taskId}/items")
+    public ResponseEntity<Map<String, Object>> itemsOfTask(@PathVariable long taskId,
+                                                           @RequestHeader(value = "X-Lab-Token", required = false) String token) {
+        return guarded(token, () -> Map.of("ids", data.itemsOfTask(taskId)));
+    }
+
+    @GetMapping("/groups/{parentNodeId}/items")
+    public ResponseEntity<Map<String, Object>> itemsUnder(@PathVariable long parentNodeId,
+                                                          @RequestHeader(value = "X-Lab-Token", required = false) String token) {
+        return guarded(token, () -> Map.of("ids", data.itemsUnder(parentNodeId)));
+    }
+
     private ResponseEntity<Map<String, Object>> saved(String token, String lock, Change change) {
         Locking locking = "none".equals(lock) ? Locking.NONE : Locking.PATH;
         return guarded(token, () -> {
@@ -100,6 +145,8 @@ public class WorkloadLabController {
             return ResponseEntity.ok(work.get());
         } catch (NoSuchElementException e) {
             return ResponseEntity.notFound().build();
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest().body(Map.of("message", e.getMessage()));
         }
     }
 
