@@ -199,7 +199,7 @@ details pre{background:#f9fafb;border:1px solid var(--line);padding:10px;border-
 
 /* home hero art: first thing on screen; hovering a bottle swaps in the frame where it breaks */
 .hero-art { background:#0a111c; }
-.hero-art-in { position:relative; max-width:min(1400px, calc((100vh - 57px) * 2.5)); margin:0 auto; }
+.hero-art-in { position:relative; max-width:min(1400px, calc((100vh - 230px) * 2.5)); margin:0 auto; }
 .hero-art img { display:block; width:100%; height:auto; -webkit-mask-image:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent); mask-image:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent); }
 .hero-art img.fx { position:absolute; inset:0; opacity:0; transition:opacity .12s; pointer-events:none; }
 .hero-art-in:has(.hs1:hover) .f1, .hero-art-in:has(.hs2:hover) .f2,
@@ -208,3 +208,5 @@ details pre{background:#f9fafb;border:1px solid var(--line);padding:10px;border-
 .hero-art-in:has(.hs3:focus-visible) .f3, .hero-art-in:has(.hs4:focus-visible) .f4 { opacity:1; }
 .hero-art .hs { position:absolute; top:42%; height:58%; width:12%; border-radius:18px; }
 .hero-art .hs1 { left:33%; } .hero-art .hs2 { left:48.5%; } .hero-art .hs3 { left:65%; } .hero-art .hs4 { left:82%; }
+.hero.hero-top { padding:32px 0 24px; }
+.hero-art + main.wrap { padding-top:36px; }

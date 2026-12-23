@@ -3,6 +3,14 @@
 <head th:replace="~{layout :: head('Sungtae — Bottleneck Lab')}"></head>
 <body>
 <header th:replace="~{layout :: header}"></header>
+<div class="wrap">
+  <div class="hero hero-top">
+    <div class="eyebrow">Bottleneck Engineering Lab</div>
+    <h1>병목을 부셔버리는 개발자</h1>
+    <p>현업에서 실제로 시스템을 멈추게 했던 병목을 그대로 재현하고,<br>
+       해결 전후(Before &amp; After)를 실측 수치로 보여줍니다.</p>
+  </div>
+</div>
 <div class="hero-art">
   <div class="hero-art-in">
     <img class="f0" th:src="@{/img/hero-0.webp}" width="1640" height="656" fetchpriority="high"
@@ -18,13 +26,6 @@
   </div>
 </div>
 <main class="wrap">
-  <div class="hero">
-    <div class="eyebrow">Bottleneck Engineering Lab</div>
-    <h1>병목을 찾아 해결하는 개발자</h1>
-    <p>현업에서 실제로 시스템을 멈추게 했던 병목을 그대로 재현하고,<br>
-       해결 전후(Before &amp; After)를 실측 수치로 보여줍니다.</p>
-  </div>
-
   <div class="cards">
     <a class="card" th:href="@{/labs/event-open}">
       <span class="tag live">● 실측 완료</span>
