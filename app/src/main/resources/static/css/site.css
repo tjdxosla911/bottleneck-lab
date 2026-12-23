@@ -196,3 +196,11 @@ details pre{background:#f9fafb;border:1px solid var(--line);padding:10px;border-
 .pg-points p{margin:0;font-size:14.5px;color:#374151}
 .pg-axis td{white-space:normal;vertical-align:top}.pg-axis td:first-child{font-weight:600;width:200px}
 .pg-big.bad,.pg-big.good{font-size:36px}
+
+/* home hero art: first thing on screen, bottles link to the labs */
+.hero-art { background:#0a111c; }
+.hero-art-in { position:relative; max-width:min(1240px, calc((100vh - 57px) * 1.777)); margin:0 auto; }
+.hero-art img { display:block; width:100%; height:auto; -webkit-mask-image:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent); mask-image:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent); }
+.hero-art .hs { position:absolute; top:36%; height:60%; width:15%; border-radius:18px; transition:background .15s, box-shadow .15s; }
+.hero-art .hs:hover { background:rgba(45,212,191,.16); box-shadow:0 0 0 3px rgba(45,212,191,.85), 0 0 24px rgba(45,212,191,.5); }
+.hero-art .hs1 { left:30%; } .hero-art .hs2 { left:46%; } .hero-art .hs3 { left:61.5%; } .hero-art .hs4 { left:77%; }

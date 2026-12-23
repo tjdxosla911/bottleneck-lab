@@ -3,6 +3,16 @@
 <head th:replace="~{layout :: head('Sungtae — Bottleneck Lab')}"></head>
 <body>
 <header th:replace="~{layout :: header}"></header>
+<div class="hero-art">
+  <div class="hero-art-in">
+    <img th:src="@{/img/hero.webp}" width="1672" height="941" fetchpriority="high"
+         alt="병목(Bottle-neck)을 부수는 개발자: Lab 1~4 병을 한 번에 깨뜨리는 그림">
+    <a class="hs hs1" th:href="@{/labs/event-open}" aria-label="Lab 1 이벤트 오픈"></a>
+    <a class="hs hs2" th:href="@{/labs/excel-rush}" aria-label="Lab 2 엑셀 다운로드"></a>
+    <a class="hs hs3" th:href="@{/labs/index-misuse}" aria-label="Lab 3 인덱스"></a>
+    <a class="hs hs4" th:href="@{/labs/progress}" aria-label="Lab 4 진척률"></a>
+  </div>
+</div>
 <main class="wrap">
   <div class="hero">
     <div class="eyebrow">Bottleneck Engineering Lab</div>

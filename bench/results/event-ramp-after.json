@@ -1,0 +1,73 @@
+{
+  "lab": "event-ramp",
+  "variant": "after",
+  "stageSec": 15,
+  "at": "2026-12-23T04:09:51.075Z",
+  "stages": [
+    {
+      "targetRps": 1000,
+      "sent": 4472,
+      "achievedRps": 298,
+      "dropped": 7193,
+      "ordered": 4467,
+      "soldOut": 0,
+      "errors": 0,
+      "p50Ms": 9850,
+      "p95Ms": 16413,
+      "p99Ms": 16788
+    },
+    {
+      "targetRps": 2000,
+      "sent": 27845,
+      "achievedRps": 1856,
+      "dropped": 776,
+      "ordered": 812,
+      "soldOut": 27032,
+      "errors": 0,
+      "p50Ms": 1,
+      "p95Ms": 16,
+      "p99Ms": 23610
+    },
+    {
+      "targetRps": 4000,
+      "sent": 60001,
+      "achievedRps": 4000,
+      "dropped": 0,
+      "ordered": 57,
+      "soldOut": 59944,
+      "errors": 0,
+      "p50Ms": 2,
+      "p95Ms": 81,
+      "p99Ms": 190
+    },
+    {
+      "targetRps": 8000,
+      "sent": 100491,
+      "achievedRps": 6699,
+      "dropped": 19460,
+      "ordered": 0,
+      "soldOut": 100491,
+      "errors": 0,
+      "p50Ms": 205,
+      "p95Ms": 965,
+      "p99Ms": 1671
+    },
+    {
+      "targetRps": 12000,
+      "sent": 106139,
+      "achievedRps": 7076,
+      "dropped": 72719,
+      "ordered": 0,
+      "soldOut": 106139,
+      "errors": 0,
+      "p50Ms": 131,
+      "p95Ms": 413,
+      "p99Ms": 673
+    }
+  ],
+  "stock": 10000,
+  "ordersInDb": 10000,
+  "oversold": 0,
+  "dbStockAfter": 0,
+  "host": "4 cores, k6 on the same machine"
+}
