@@ -43,7 +43,7 @@
         <span class="ab-when">2018.11 – 2020.12</span>
         <h3>창호·특판·장식재 시공관리</h3>
         <p class="ab-org">유*위즈 · 고객사 LG하**스</p>
-        <p>창호·특판·장식재 시스템 유지보수, 대리점 메인 화면 조회 쿼리 튜닝. Java · Oracle 11g · Angular.js · RUI · Android.</p>
+        <p>창호·특판·장식재 시스템 유지보수, 대리점 메인 화면 조회 4초+ → 1초 미만. Java · Oracle 11g · Angular.js · RUI · Android.</p>
       </div>
       <div class="ab-step">
         <span class="ab-when">2021.07 – 2022.05</span>
@@ -113,10 +113,10 @@
       <div class="ab-case">
         <h3>대리점 메인 화면 쿼리 튜닝</h3>
         <dl>
-          <dt>문제</dt><dd>B2B 대리점 메인 화면이 그달 지급 내역과 현재 인력(조공·기술자 수) 현황을 한 번에 보여 주느라 조회가 오래 걸림</dd>
-          <dt>해결</dt><dd>메인 화면 조회 쿼리를 튜닝해 최적화</dd>
+          <dt>문제</dt><dd>전국 50곳 이상의 인테리어 대리점이 보는 메인 화면이 그달 지급 내역과 현재 인력(조공·기술자 수) 현황을 한 번에 보여 주느라 4초 이상 걸림</dd>
+          <dt>해결</dt><dd>집계를 분리하고, 서브쿼리를 조인으로 바꾸는 등 쿼리 구조를 정리</dd>
           <dt>기술</dt><dd>Java · JSP · Oracle 11g</dd>
-          <dt>효과</dt><dd>대리점이 로그인하자마자 보는 첫 화면의 대기 시간 단축</dd>
+          <dt>효과</dt><dd>4초 이상 → 1초 미만, 대리점이 로그인하자마자 보는 첫 화면</dd>
         </dl>
       </div>
       <div class="ab-case">
