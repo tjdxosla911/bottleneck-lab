@@ -30,7 +30,7 @@
 
     <div class="table-wrap">
       <table class="pg-table">
-        <thead><tr><th>WBS</th><th>업무</th><th>상태 → 분류</th><th>입력 진척</th><th>계획 공수</th>
+        <thead><tr><th>WBS</th><th>업무</th><th>상태 → 분류</th><th>입력 진척</th><th>계획 공수</th><th>가중치</th>
           <th class="bcol">Before</th>
           <th th:each="p : ${report.policies}" th:text="'v' + ${p.version}"></th></tr></thead>
         <tbody>
@@ -48,6 +48,8 @@
             <span th:if="${r.progress == null}" class="pg-miss">빈 값</span></th:block></td>
           <td><th:block th:if="${r.leaf}"><span th:if="${r.plannedHours != null}" th:text="${#numbers.formatDecimal(r.plannedHours, 1, 0)} + 'h'"></span>
             <span th:if="${r.plannedHours == null}" class="pg-miss">빈 값</span></th:block></td>
+          <td><span th:if="${r.manualWeight != null}" th:text="${#numbers.formatDecimal(r.manualWeight, 1, 0)}"></span>
+            <span th:if="${r.manualWeight == null}" class="pg-miss">빈 값</span></td>
           <td class="bcol" th:text="${#numbers.formatDecimal(r.before, 1, 1)} + '%'"></td>
           <td th:each="p : ${report.policies}" th:with="x=${r.byPolicy[p.version]}">
             <th:block th:if="${x.measured}">
@@ -62,12 +64,12 @@
     </div>
 
     <div class="pg-why">
-      <div><h4>Before가 21.7%로 낮게 나온 이유</h4>
+      <div><h4>Before가 <span th:text="${#numbers.formatDecimal(root.before, 1, 1)}">27.8</span>%로 낮게 나온 이유</h4>
         <ul>
           <li><b>현행 분석</b>: 관리자가 만든 상태 이름 "완료됨"이 코드 속 "완료"와 달라 입력값 70%로 계산</li>
-          <li><b>업무 화면</b>: 빈 진척률이 0%로 바뀌어, 공수 200h짜리 업무가 전체를 끌어내림</li>
+          <li><b>업무 화면</b>: 빈 진척률이 0%로 바뀌어, 가중치 40짜리 업무가 '개발'을 끌어내림</li>
           <li><b>배치</b>: 분류가 정해지기 전의 "보류" 상태가 20% 그대로 합산</li>
-          <li><b>DB 설계</b>: 빈 공수가 0h로 바뀌어 계산에서 조용히 빠짐</li>
+          <li><b>DB 설계</b>: 빈 가중치가 0으로 바뀌어 계산에서 조용히 빠짐</li>
         </ul></div>
       <div><h4>After가 하는 일</h4>
         <ul>
@@ -79,28 +81,47 @@
     </div>
   </section>
 
-  <section th:if="${bench.before != null}">
-    <h2>업무 1건 저장 = 프로젝트 전체 재계산?</h2>
-    <p>105,051개 노드(단계 50 · 묶음 5,000 · 업무 100,000)짜리 WBS에서 담당자 한 명이 업무 1건의 진척률을 저장할 때 일어나는 일입니다.</p>
+  <section th:if="${bench.before != null and bench.before.batch != null}" th:with="b=${bench.before}, a=${bench.after}">
+    <h2>저장한 진척률은 언제 반영되나?</h2>
+    <p>105,051개 노드(단계 50 · 묶음 5,000 · 업무 100,000)짜리 WBS에서 담당자 한 명이 업무 1건의 진척률을 저장한 뒤,
+       그 값이 상위 업무와 프로젝트 전체에 언제 반영되는지 비교했습니다.
+       두 방식 모두 저장 자체는 빠르고, 차이는 <b>반영 시점</b>에 있습니다.</p>
     <div class="arch-cmp">
       <div class="cmp-card">
-        <div class="cmp-band"><small>Before</small>전체 재계산</div>
-        <div class="pg-big bad" th:text="${#numbers.formatDecimal(bench.before.medianMs / 1000.0, 1, 1)} + '초'"></div>
-        <div class="pg-sub" th:text="'읽기 ' + ${#numbers.formatInteger(bench.before.nodesRead, 1, 'COMMA')} + '행 · 쓰기 ' + ${#numbers.formatInteger(bench.before.rowsWritten, 1, 'COMMA')} + '행'"></div>
-        <p class="pg-sub">저장 1건마다 프로젝트 전체를 읽고 모든 스냅샷을 다시 씀. 그동안 같은 프로젝트의 다른 저장은 잠금 대기.</p>
+        <div class="cmp-band"><small>Before</small>저장은 기록만, 계산은 배치</div>
+        <div class="pg-big bad">다음 배치까지</div>
+        <div class="pg-sub" th:text="'저장 ' + ${#numbers.formatDecimal(b.save.medianMs, 1, 1)} + 'ms · 입력값만 기록'"></div>
+        <p class="pg-sub">저장은 값만 기록한다. 상위와 전체 진척률은 다음 배치나 수동 실행까지 이전 값으로 보인다.</p>
       </div>
       <div class="cmp-vs">VS</div>
       <div class="cmp-card hex">
-        <div class="cmp-band"><small>After</small>상위 업무만 재계산</div>
-        <div class="pg-big good" th:text="${#numbers.formatDecimal(bench.after.medianMs, 1, 1)} + 'ms'"></div>
-        <div class="pg-sub" th:text="'읽기 ' + ${bench.after.nodesRead} + '행 · 쓰기 ' + ${bench.after.rowsWritten} + '행'"></div>
+        <div class="cmp-band"><small>After</small>저장할 때 상위만 재계산</div>
+        <div class="pg-big good">저장 즉시</div>
+        <div class="pg-sub" th:text="'저장 + 재계산 ' + ${#numbers.formatDecimal(a.medianMs, 1, 1)} + 'ms · 읽기 ' + ${a.nodesRead} + '행 · 쓰기 ' + ${a.rowsWritten} + '행'"></div>
         <p class="pg-sub">저장한 업무 → 묶음 → 단계 → 프로젝트. 각 상위는 자식들의 오늘자 스냅샷만 읽어 다시 계산.</p>
       </div>
     </div>
+
+    <div class="table-wrap">
+      <table class="pg-table pg-axis">
+        <thead><tr><th></th><th class="bcol">Before</th><th>After</th></tr></thead>
+        <tbody>
+        <tr><td>상위 진척률 반영 시점</td><td>다음 야간 배치 또는 수동 실행</td><td><b>저장 즉시</b></td></tr>
+        <tr><td>계산 1회 비용</td>
+          <td><span th:text="'전체 재계산 ' + ${#numbers.formatDecimal(b.batch.medianMs / 1000.0, 1, 1)} + '초 · 읽기·쓰기 ' + ${#numbers.formatInteger(b.batch.rowsWritten, 1, 'COMMA')} + '행'"></span>
+            <br><small class="note">이 랩은 모든 행을 다시 쓰는 조건으로 측정. 값이 그대로인 행을 건너뛰면 쓰기는 줄어듭니다.</small></td>
+          <td th:text="'상위만 재계산 ' + ${#numbers.formatDecimal(a.medianMs, 1, 1)} + 'ms · 쓰기 ' + ${a.rowsWritten} + '행'"></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p class="pg-ok" th:if="${b.reflection.taskUnchangedAfterSave and b.reflection.rootUnchangedAfterSave and b.reflection.taskChangedAfterBatch
+         and a.reflection.taskChangedOnSave and a.reflection.parentRecalculatedOnSave and a.reflection.rootRecalculatedOnSave}">
+      반영 시점 검증(실제 DB): Before는 저장 직후 업무·전체 스냅샷이 그대로이고 배치 실행 후 갱신, After는 저장 직후 업무·상위·전체 스냅샷이 갱신</p>
     <p class="pg-ok" th:if="${bench.consistency != null}"
-       th:text="'정합성 검증: 증분 저장 ' + ${bench.consistency.saves} + '회 뒤 전체 재계산과 비교 → '
+       th:text="'정합성 검증: After 저장 ' + ${bench.consistency.saves} + '회 뒤 전체 재계산과 비교 → '
          + ${#numbers.formatInteger(bench.consistency.rowsCompared, 1, 'COMMA')} + '행 중 다른 행 ' + ${bench.consistency.rowsDifferent} + '건'"></p>
-    <p class="note">각 방식 2회 예열 후 7회 중앙값, 저장할 업무는 매번 무작위.
+    <p class="note">저장·전체 재계산·After 저장 각각 2회 예열 후 7회 중앙값, 저장할 업무는 매번 무작위.
       <span th:text="'측정 시각: ' + ${bench.at}"></span></p>
   </section>
 
@@ -126,8 +147,10 @@
     <h2>코드</h2>
     <ul>
       <li><a href="https://github.com/tjdxosla911/bottleneck-lab/blob/main/app/src/main/java/dev/m3/lab/progress/domain/ProgressCalculator.java" target="_blank" rel="noopener">ProgressCalculator.java</a> — 정책으로 움직이는 계산 규칙 (Spring·JPA 의존 0)</li>
-      <li><a href="https://github.com/tjdxosla911/bottleneck-lab/blob/main/app/src/main/java/dev/m3/lab/progress/domain/HardcodedProgressCalculator.java" target="_blank" rel="noopener">HardcodedProgressCalculator.java</a> — Before: 상태 이름·빈 값 처리·가중치가 코드에 고정</li>
+      <li><a href="https://github.com/tjdxosla911/bottleneck-lab/blob/main/app/src/main/java/dev/m3/lab/progress/domain/HardcodedProgressCalculator.java" target="_blank" rel="noopener">HardcodedProgressCalculator.java</a> — Before: 상태 이름·빈 값 처리·가중치 방식이 코드에 고정</li>
+      <li><a href="https://github.com/tjdxosla911/bottleneck-lab/blob/main/app/src/main/java/dev/m3/lab/progress/application/service/RecordOnlySaveService.java" target="_blank" rel="noopener">RecordOnlySaveService.java</a> — Before: 저장은 값만 기록, 계산은 배치</li>
       <li><a href="https://github.com/tjdxosla911/bottleneck-lab/blob/main/app/src/main/java/dev/m3/lab/progress/application/service/IncrementalRecalculationService.java" target="_blank" rel="noopener">IncrementalRecalculationService.java</a> — 상위 업무만 재계산</li>
+      <li><a href="https://github.com/tjdxosla911/bottleneck-lab/blob/main/app/src/test/java/dev/m3/lab/progress/application/service/SaveReflectionTest.java" target="_blank" rel="noopener">SaveReflectionTest.java</a> — 저장한 값이 언제 스냅샷에 반영되는지 검증</li>
       <li><a href="https://github.com/tjdxosla911/bottleneck-lab/blob/main/app/src/main/java/dev/m3/lab/progress/adapter/out/persistence/SnapshotJdbcAdapter.java" target="_blank" rel="noopener">SnapshotJdbcAdapter.java</a> — 자연키 upsert, 배치 쓰기</li>
       <li><a href="https://github.com/tjdxosla911/bottleneck-lab/blob/main/app/src/test/java/dev/m3/lab/progress/domain/ProgressCalculatorTest.java" target="_blank" rel="noopener">ProgressCalculatorTest.java</a> — DB 없이 도는 규칙 테스트</li>
       <li><a href="https://github.com/tjdxosla911/bottleneck-lab/blob/main/bench/run-progress.sh" target="_blank" rel="noopener">run-progress.sh</a> — 측정과 10만 행 정합성 검증</li>

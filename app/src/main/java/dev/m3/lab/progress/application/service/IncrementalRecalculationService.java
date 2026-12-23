@@ -18,6 +18,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 /**
  * AFTER: recalculate the saved task, then walk up its ancestors only.
@@ -72,7 +73,7 @@ public class IncrementalRecalculationService implements RecalculateProgressUseCa
             for (ChildSnapshot child : children) {
                 if (child.snapshot().isEmpty()) {
                     SnapshotRebuilder.Rebuilt r = rebuilder.rebuildLocked(projectId);
-                    return new Outcome(read + r.nodesRead(), written + r.rowsWritten(), r.root());
+                    return new Outcome(read + r.nodesRead(), written + r.rowsWritten(), Optional.of(r.root()));
                 }
                 results.add(child.snapshot().get());
             }
@@ -83,6 +84,6 @@ public class IncrementalRecalculationService implements RecalculateProgressUseCa
             read++;
             parentId = parent.parentId();
         }
-        return new Outcome(read, written, result);
+        return new Outcome(read, written, Optional.of(result));
     }
 }

@@ -61,10 +61,14 @@ public class ProgressLabController {
         m.put("ms", Math.round((System.nanoTime() - t0) / 10_000.0) / 100.0);
         m.put("nodesRead", o.nodesRead());
         m.put("rowsWritten", o.rowsWritten());
-        if (o.root() instanceof ProgressResult.Measured r) {
-            m.put("rootPercent", r.percent());
-        }
-        m.put("rootUnmeasured", o.root().unmeasured());
+        // A save that did not recalculate says so; it never reports a made-up 0%.
+        m.put("rootReflected", o.root().isPresent());
+        o.root().ifPresent(root -> {
+            if (root instanceof ProgressResult.Measured r) {
+                m.put("rootPercent", r.percent());
+            }
+            m.put("rootUnmeasured", root.unmeasured());
+        });
         return m;
     }
 }

@@ -20,6 +20,7 @@ class WbsNodeJpaEntity {
     private String statusName;
     private Integer progress;
     private BigDecimal plannedHours;
+    private BigDecimal manualWeight;
 
     protected WbsNodeJpaEntity() {
     }
@@ -33,6 +34,7 @@ class WbsNodeJpaEntity {
     String getStatusName() { return statusName; }
     Integer getProgress() { return progress; }
     BigDecimal getPlannedHours() { return plannedHours; }
+    BigDecimal getManualWeight() { return manualWeight; }
 
     void changeProgress(int progress) {
         this.progress = progress;

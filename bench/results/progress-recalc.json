@@ -1,42 +1,69 @@
 {
   "lab": "progress-recalc",
-  "at": "2026-12-23T01:07:33+00:00",
+  "at": "2026-12-23T01:51:50+00:00",
   "nodes": 105051,
   "before": {
-    "variant": "before",
-    "medianMs": 6089.09,
-    "nodesRead": 105051,
-    "rowsWritten": 105051,
-    "runs": [
-      6000.48,
-      6006.54,
-      6272.82,
-      6180.84,
-      6271.35,
-      6086.17,
-      6089.09
-    ]
+    "save": {
+      "medianMs": 5.79,
+      "nodesRead": 0,
+      "rowsWritten": 0,
+      "rootReflected": false,
+      "runs": [
+        6.24,
+        6.45,
+        5.99,
+        5.63,
+        5.7,
+        5.72,
+        5.79
+      ]
+    },
+    "batch": {
+      "medianMs": 5810.69,
+      "nodesRead": 105051,
+      "rowsWritten": 105051,
+      "rootReflected": true,
+      "runs": [
+        5855.51,
+        5941.75,
+        5755.7,
+        5770.41,
+        5805.25,
+        5810.69,
+        5839.65
+      ]
+    },
+    "reflection": {
+      "task": 1093236,
+      "taskUnchangedAfterSave": true,
+      "rootUnchangedAfterSave": true,
+      "taskChangedAfterBatch": true,
+      "rootRecalculatedByBatch": true
+    }
   },
   "after": {
-    "variant": "after",
-    "medianMs": 10.96,
+    "medianMs": 16.87,
     "nodesRead": 174,
     "rowsWritten": 4,
+    "rootReflected": true,
     "runs": [
-      10.69,
-      10.45,
-      10.6,
-      12.16,
-      13.73,
-      11.51,
-      10.96
-    ]
+      19.73,
+      16.87,
+      16.06,
+      16.26,
+      17.71,
+      16.33,
+      17.15
+    ],
+    "reflection": {
+      "task": 1071555,
+      "taskChangedOnSave": true,
+      "parentRecalculatedOnSave": true,
+      "rootRecalculatedOnSave": true
+    }
   },
   "consistency": {
     "saves": 200,
-    "incrementalRoot": 53.7,
-    "rebuildRoot": 53.7,
-    "rebuildMs": 5952.42,
     "rowsCompared": 105051,
     "rowsDifferent": 0
   }

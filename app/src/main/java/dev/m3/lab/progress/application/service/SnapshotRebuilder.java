@@ -37,7 +37,7 @@ public class SnapshotRebuilder implements RebuildSnapshotUseCase {
     public RecalculateProgressUseCase.Outcome rebuild(long projectId) {
         lock.lock(projectId);
         Rebuilt r = rebuildLocked(projectId);
-        return new RecalculateProgressUseCase.Outcome(r.nodesRead(), r.rowsWritten(), r.root());
+        return new RecalculateProgressUseCase.Outcome(r.nodesRead(), r.rowsWritten(), java.util.Optional.of(r.root()));
     }
 
     /** Caller holds the project lock inside its transaction. */

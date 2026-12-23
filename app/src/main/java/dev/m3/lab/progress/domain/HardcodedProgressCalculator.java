@@ -7,8 +7,15 @@ import java.util.Map;
 
 /**
  * BEFORE: the calculation as it typically lives in legacy code.
- * The status name "완료" is hardcoded, empty values are coalesced to 0, and the weighting is fixed in code.
- * It always returns a number, which is exactly the problem: nobody can tell which numbers are guesses.
+ * <ul>
+ *   <li>Every node, parents included, carries a weight a person typed in; a parent's own weight is what it
+ *       contributes upward, never the sum of its children.</li>
+ *   <li>Parent = Σ(child progress × child weight) ÷ Σ(child weight), rounded to one decimal.</li>
+ *   <li>The status name "완료" is hardcoded as 100%.</li>
+ *   <li>Empty weight → 0, empty progress → 0%, weight sum 0 → 0%.</li>
+ * </ul>
+ * The weights are input data; what is fixed in code is the method. It always returns a number, which is exactly
+ * the problem: nobody can tell which numbers rest on empty inputs.
  */
 public final class HardcodedProgressCalculator {
 
@@ -26,30 +33,29 @@ public final class HardcodedProgressCalculator {
             }
         }
         Map<Long, Double> out = new HashMap<>();
-        Map<Long, Double> hours = new HashMap<>();
         if (root != null) {
-            visit(root, children, out, hours);
+            visit(root, children, out);
         }
         return out;
     }
 
-    private static void visit(WbsNode node, Map<Long, List<WbsNode>> children, Map<Long, Double> out, Map<Long, Double> hours) {
+    private static double visit(WbsNode node, Map<Long, List<WbsNode>> children, Map<Long, Double> out) {
         List<WbsNode> kids = children.get(node.id());
+        double value;
         if (kids == null) {
-            double p = "완료".equals(node.statusName()) ? 100 : nvl(node.progress());
-            out.put(node.id(), p);
-            hours.put(node.id(), nvl(node.plannedHours()));
-            return;
+            value = "완료".equals(node.statusName()) ? 100 : nvl(node.progress());
+        } else {
+            double sum = 0;
+            double weights = 0;
+            for (WbsNode kid : kids) {
+                double w = nvl(kid.manualWeight());
+                sum += visit(kid, children, out) * w;
+                weights += w;
+            }
+            value = weights == 0 ? 0 : Math.round(sum / weights * 10) / 10.0;
         }
-        double sum = 0;
-        double h = 0;
-        for (WbsNode kid : kids) {
-            visit(kid, children, out, hours);
-            sum += out.get(kid.id()) * hours.get(kid.id());
-            h += hours.get(kid.id());
-        }
-        out.put(node.id(), h == 0 ? 0 : Math.round(sum / h * 10) / 10.0);
-        hours.put(node.id(), h);
+        out.put(node.id(), value);
+        return value;
     }
 
     private static double nvl(Number n) {

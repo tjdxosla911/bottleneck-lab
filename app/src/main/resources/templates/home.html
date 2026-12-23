@@ -35,8 +35,8 @@
     <a class="card" th:href="@{/labs/progress}">
       <span class="tag live">● 실측 완료</span>
       <h3>Lab 4. 진척률은 왜 이 숫자인가</h3>
-      <p>상태 이름·빈 값·가중치가 코드에 고정된 진척률 계산을 정책 데이터로 바꾸고, 업무 1건 저장 시 상위만 재계산.</p>
-      <div class="metric">10만 업무 저장 1건 <span class="bad">6.1초</span> → <span class="good">11ms</span></div>
+      <p>상태 이름·빈 값·가중치가 코드에 고정된 진척률 계산을 정책 데이터로 바꾸고, 저장한 값이 상위에 바로 반영되도록 상위만 재계산.</p>
+      <div class="metric">상위 진척률 반영 <span class="bad">다음 배치</span> → <span class="good">저장 즉시</span></div>
     </a>
   </div>
 </main>

@@ -48,7 +48,7 @@ class WbsPersistenceAdapter implements LoadWbsPort, UpdateWbsPort, PolicyPort, P
     public List<WbsNode> loadProject(long projectId) {
         var n = wbsNodeJpaEntity;
         return queryFactory
-                .select(n.id, n.parentId, n.wbsCode, n.sortKey, n.name, n.statusName, n.progress, n.plannedHours)
+                .select(n.id, n.parentId, n.wbsCode, n.sortKey, n.name, n.statusName, n.progress, n.plannedHours, n.manualWeight)
                 .from(n)
                 .where(n.projectId.eq(projectId))
                 .fetch()
@@ -58,16 +58,19 @@ class WbsPersistenceAdapter implements LoadWbsPort, UpdateWbsPort, PolicyPort, P
     }
 
     private static WbsNode toDomain(Tuple t, QWbsNodeJpaEntity n) {
-        BigDecimal hours = t.get(n.plannedHours);
         return new WbsNode(t.get(n.id), t.get(n.parentId), t.get(n.wbsCode), t.get(n.sortKey), t.get(n.name),
-                t.get(n.statusName), t.get(n.progress), hours == null ? null : hours.doubleValue());
+                t.get(n.statusName), t.get(n.progress), toDouble(t.get(n.plannedHours)), toDouble(t.get(n.manualWeight)));
+    }
+
+    private static Double toDouble(BigDecimal v) {
+        return v == null ? null : v.doubleValue();
     }
 
     @Override
     public Optional<WbsNode> load(long nodeId) {
         return nodes.findById(nodeId).map(e -> new WbsNode(e.getId(), e.getParentId(), e.getWbsCode(), e.getSortKey(),
                 e.getName(), e.getStatusName(), e.getProgress(),
-                e.getPlannedHours() == null ? null : e.getPlannedHours().doubleValue()));
+                toDouble(e.getPlannedHours()), toDouble(e.getManualWeight())));
     }
 
     @Override

@@ -10,7 +10,7 @@ public record ProgressReport(String projectName, int activePolicy, List<Progress
 
     /** @param category empty when the status name has no category yet */
     public record Row(long id, int depth, String code, String name, boolean leaf, String statusName, String category,
-                      Integer progress, Double plannedHours, double before, Map<Integer, ProgressResult> byPolicy) {
+                      Integer progress, Double plannedHours, Double manualWeight, double before, Map<Integer, ProgressResult> byPolicy) {
     }
 
     public Row root() {

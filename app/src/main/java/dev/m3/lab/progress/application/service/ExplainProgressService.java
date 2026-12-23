@@ -58,7 +58,7 @@ public class ExplainProgressService implements ExplainProgressUseCase {
             boolean leaf = !parents.contains(n.id());
             String category = leaf ? mapping.categoryOf(n.statusName()).map(Enum::name).orElse("") : null;
             return new ProgressReport.Row(n.id(), n.depth(), n.code(), n.name(), leaf, n.statusName(), category,
-                    n.progress(), n.plannedHours(), before.get(n.id()), byPolicy);
+                    n.progress(), n.plannedHours(), n.manualWeight(), before.get(n.id()), byPolicy);
         }).toList();
         return new ProgressReport(wbs.projectName(projectId), policies.activePolicy(projectId).version(), all, rows);
     }
