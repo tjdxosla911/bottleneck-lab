@@ -79,6 +79,69 @@
   </section>
 
   <section>
+    <h2>이 병목은 얼마짜리였나</h2>
+    <p><span class="cost-badge m">실측</span> 값은 이 서버에서 잰 숫자이고, <span class="cost-badge a">가정</span> 값은 직접 바꿔 볼 수 있습니다. 회사 숫자를 넣으면 그 자리에서 다시 계산됩니다.</p>
+    <div class="cost" id="cost-lab1">
+      <div class="cost-step loss">
+        <small>① 문제 비용 · 이벤트 1회</small>
+        <b data-out="lossPerEvent">–</b>
+        <ul>
+          <li><span class="cost-badge m">실측</span> 초과판매 <b>900건</b> <em>(재고 100개 · 동시 1,000명)</em></li>
+          <li><span class="cost-badge a">가정</span> 건당 처리 비용 <input type="number" data-in="perCase" value="15000" step="1000" min="0">원 <em>(환불·보상 + 고객 응대)</em></li>
+        </ul>
+      </div>
+      <div class="cost-step">
+        <small>② 개선 투입</small>
+        <b data-out="invest">–</b>
+        <ul>
+          <li><span class="cost-badge a">가정</span> 개발 <input type="number" data-in="days" value="3" min="0" step="0.5">일</li>
+          <li><span class="cost-badge a">가정</span> 일 단가 <input type="number" data-in="dayRate" value="400000" step="50000" min="0">원</li>
+        </ul>
+      </div>
+      <div class="cost-step fixed">
+        <small>③ 개선 후 비용 · 이벤트 1회</small>
+        <b>0원</b>
+        <ul>
+          <li><span class="cost-badge m">실측</span> 초과판매 <b>0건</b> <em>(같은 조건)</em></li>
+          <li><span class="cost-badge m">실측</span> 초당 4,000건 요청에도 오류 0건</li>
+        </ul>
+      </div>
+      <div class="cost-step result">
+        <small>④ 회수 기간</small>
+        <b data-out="payback">–</b>
+        <ul>
+          <li><span class="cost-badge a">가정</span> 월 이벤트 <input type="number" data-in="perMonth" value="2" min="0" step="1">회</li>
+          <li>연간 절감 <b data-out="perYear">–</b></li>
+        </ul>
+      </div>
+    </div>
+    <p class="note">계산: ① = 900건 × 건당 처리 비용 · ② = 개발 일수 × 일 단가 · ④ = ② ÷ ① (이벤트 횟수) · 연간 절감 = (① − ③) × 월 이벤트 × 12 − ②.
+       초과판매 건수는 몰리는 인원과 재고에 따라 달라지며, 여기서는 실측한 조건(재고 100개, 동시 1,000명) 그대로 씁니다.</p>
+  </section>
+  <script>
+  (() => {
+    const box = document.getElementById('cost-lab1');
+    const OVERSOLD = 900;
+    const won = (v) => v >= 1e8 ? (v / 1e8).toFixed(v >= 1e9 ? 1 : 2).replace(/\.?0+$/, '') + '억 원'
+                     : v >= 1e4 ? Math.round(v / 1e4).toLocaleString('ko-KR') + '만 원' : Math.round(v).toLocaleString('ko-KR') + '원';
+    const val = (k) => Math.max(0, parseFloat(box.querySelector(`[data-in="${k}"]`).value) || 0);
+    const out = (k, t) => box.querySelectorAll(`[data-out="${k}"]`).forEach(e => e.textContent = t);
+    const calc = () => {
+      const loss = OVERSOLD * val('perCase');
+      const invest = val('days') * val('dayRate');
+      out('lossPerEvent', won(loss));
+      out('invest', won(invest));
+      if (loss <= 0) { out('payback', '–'); out('perYear', '–'); return; }
+      const events = invest / loss;
+      out('payback', events <= 1 ? '이벤트 1회 이내' : `이벤트 ${Math.ceil(events)}회`);
+      out('perYear', won(Math.max(0, loss * val('perMonth') * 12 - invest)));
+    };
+    box.addEventListener('input', calc);
+    calc();
+  })();
+  </script>
+
+  <section>
     <h2>결과 (k6 실측)</h2>
         <div class="monitor">
       <div class="mon-top">
