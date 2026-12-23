@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head('Mini PMS — 진척률 · 워크플로 · 권한')}"></head>
+<body>
+<header th:replace="~{layout :: header}"></header>
+<main class="wrap pm">
+  <div class="hero hero-top">
+    <div class="eyebrow">Mini PMS · 직접 조작해 보세요</div>
+    <h1>진척률 · 워크플로 · 권한</h1>
+    <p>업무를 다음 단계로 넘기면 그 단계의 진척률이 작업 → 단계 → 프로젝트까지 바로 올라갑니다.
+       누가 어느 단계로 넘길 수 있는지는 데이터로 정의된 워크플로가 정합니다.</p>
+  </div>
+
+  <div class="pm-who">
+    <span class="pm-who-label">사용자 전환</span>
+    <a th:each="m : ${d.members}" th:href="@{/pms(as=${m.id})}" class="pm-chip"
+       th:classappend="${m.id == d.me.id} ? 'on'">
+      <b th:text="${m.name}"></b> <small th:text="${m.role.label}"></small>
+    </a>
+    <span class="pm-now">지금 <b th:text="${d.me.name} + ' (' + ${d.me.role.label} + ')'"></b>(으)로 보는 중</span>
+  </div>
+
+  <div class="pm-flash ok" th:if="${ok}" th:text="'✓ ' + ${ok}"></div>
+  <div class="pm-flash no" th:if="${denied}" th:text="'⛔ 처리 거부 · ' + ${denied}"></div>
+
+  <div class="pm-kpis">
+    <div class="pm-kpi"><small>계획 진척률</small><b th:text="${#numbers.formatDecimal(d.kpi.planned, 1, 1)} + '%'"></b><span th:text="'기준일 ' + ${d.today}"></span></div>
+    <div class="pm-kpi main"><small>실적 진척률</small><b th:text="${#numbers.formatDecimal(d.kpi.actual, 1, 1)} + '%'"></b><span>업무 단계 → 작업 → 프로젝트</span></div>
+    <div class="pm-kpi" th:classappend="${d.kpi.spi != null and d.kpi.spi < 0.9} ? 'warn'"><small>SPI (실적 ÷ 계획)</small>
+      <b th:text="${d.kpi.spi == null} ? '–' : ${#numbers.formatDecimal(d.kpi.spi, 1, 2)}"></b><span>1.00 미만이면 계획보다 늦음</span></div>
+    <div class="pm-kpi" th:classappend="${d.kpi.delayedTasks > 0} ? 'warn'"><small>지연 작업</small><b th:text="${d.kpi.delayedTasks} + '건'"></b><span>영업일 기준</span></div>
+    <div class="pm-kpi" th:classappend="${d.kpi.rejectedItems > 0} ? 'warn'"><small>반려 업무</small><b th:text="${d.kpi.rejectedItems} + '건'"></b><span th:text="'전체 업무 ' + ${d.kpi.items} + '건'"></span></div>
+  </div>
+
+  <section>
+    <h2>WBS · 계획 대비 실적</h2>
+    <div class="table-wrap">
+      <table class="pm-wbs">
+        <thead><tr><th>WBS</th><th>작업</th><th>계획 기간</th><th style="width:300px">계획 ┃ 실적</th><th>상태</th></tr></thead>
+        <tbody>
+          <th:block th:each="r : ${d.rows}">
+            <tr th:class="'lv' + ${r.depth}">
+              <td th:text="${r.wbsCode}"></td>
+              <td th:style="'padding-left:' + (${r.depth} * 18 + 8) + 'px'" th:text="${r.name}"></td>
+              <td class="pm-dates" th:text="${#temporals.format(r.start, 'MM.dd')} + ' ~ ' + ${#temporals.format(r.end, 'MM.dd')}"></td>
+              <td>
+                <div class="pm-bar"><i th:style="'width:' + ${r.actual} + '%'"></i><em th:style="'left:' + ${r.planned} + '%'"></em></div>
+                <span class="pm-num" th:text="'계획 ' + ${#numbers.formatDecimal(r.planned, 1, 1)} + ' ┃ 실적 ' + ${#numbers.formatDecimal(r.actual, 1, 1)}"></span>
+              </td>
+              <td>
+                <span class="pm-tag late" th:if="${r.lagDays > 0}" th:text="'약 ' + ${r.lagDays} + '영업일 지연'"></span>
+                <span class="pm-tag ok" th:if="${r.lagDays == 0 and r.actual >= 100}">완료</span>
+                <span class="pm-tag" th:if="${r.lagDays == 0 and r.actual < 100}">정상</span>
+              </td>
+            </tr>
+            <tr th:if="${r.leaf and !#lists.isEmpty(r.items)}" class="pm-items-row">
+              <td></td>
+              <td colspan="4">
+                <div th:each="i : ${r.items}" class="pm-item" th:id="'item-' + ${i.id}"
+                     th:classappend="${(focus != null and focus == i.id) ? 'focus' : ''} + ${i.rejected ? ' rej' : ''}">
+                  <div class="pm-item-head">
+                    <span class="pm-type" th:text="${i.typeName}"></span>
+                    <b th:text="${i.title}"></b>
+                    <span class="pm-assignee" th:classappend="${i.mine} ? 'mine'" th:text="${i.assigneeName} + (${i.mine} ? ' (나)' : '')"></span>
+                    <span class="pm-tag late" th:if="${i.rejected}">반려됨</span>
+                    <span class="pm-prog" th:text="${i.progress} + '%'"></span>
+                  </div>
+                  <div class="pm-steps">
+                    <span th:each="s : ${i.steps}" th:class="'pm-step ' + ${s.state}" th:text="${s.name} + ' ' + ${s.progress}"></span>
+                  </div>
+                  <div class="pm-actions" th:if="${!#lists.isEmpty(i.actions)}">
+                    <form th:each="a : ${i.actions}" method="post" th:action="@{/pms/items/{id}/moves(id=${i.id})}">
+                      <input type="hidden" name="transition" th:value="${a.transitionId}">
+                      <input type="hidden" name="as" th:value="${d.me.id}">
+                      <button type="submit" th:class="'pm-btn ' + ${a.kind.toLowerCase()} + (${a.allowed} ? '' : ' off')"
+                              th:title="${a.allowed} ? '' : ${a.reason}" th:text="${a.label}"></button>
+                    </form>
+                  </div>
+                </div>
+              </td>
+            </tr>
+          </th:block>
+        </tbody>
+      </table>
+    </div>
+    <p class="note">회색 버튼도 누를 수 있습니다. 화면이 아니라 서버의 워크플로 규칙이 거부하는 모습을 그대로 보여 줍니다.
+       방문자가 바꾼 값은 매시 정각에 처음 상태로 돌아갑니다.</p>
+  </section>
+
+  <section>
+    <h2>처리 이력 (증적)</h2>
+    <div class="table-wrap">
+      <table class="pm-hist">
+        <thead><tr><th>시각</th><th>처리자</th><th>업무</th><th>처리</th><th>단계</th></tr></thead>
+        <tbody>
+          <tr th:each="h : ${d.history}">
+            <td th:text="${#temporals.format(h.at, 'HH:mm:ss')}"></td>
+            <td th:text="${h.memberName}"></td>
+            <td th:text="${h.itemTitle}"></td>
+            <td><span th:class="'pm-kind ' + ${h.kind.toLowerCase()}" th:text="${h.label}"></span></td>
+            <td th:text="${h.from} + ' → ' + ${h.to}"></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <h2>워크플로 정의 (데이터)</h2>
+    <p>업무 유형마다 단계와 단계별 진척률, 누가 어떤 처리를 할 수 있는지가 테이블에 들어 있습니다. 코드를 바꾸지 않고 행을 바꾸면 규칙이 바뀝니다.</p>
+    <div class="pm-wfs">
+      <div class="pm-wf" th:each="w : ${d.workflows}">
+        <h3 th:text="${w.name}"></h3>
+        <div class="pm-steps">
+          <span th:each="s : ${w.steps}" class="pm-step todo" th:text="${s.name} + ' ' + ${s.progress}"></span>
+        </div>
+        <table class="pm-tr">
+          <tr th:each="t : ${w.transitions}">
+            <td><span th:class="'pm-kind ' + ${t.kind.toLowerCase()}" th:text="${t.label}"></span></td>
+            <td th:text="${t.from} + ' → ' + ${t.to}"></td>
+            <td th:text="${t.role} + (${t.ownerOnly} ? ' · 본인만' : '')"></td>
+          </tr>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>규칙 요약</h2>
+    <ul>
+      <li><b>진척률:</b> 업무 = 현재 단계의 값 · 작업 = 업무들의 평균 · 상위 = 수동 가중치 평균. 반려로 이전 단계에 돌아가면 그 단계 값으로 내려갑니다.</li>
+      <li><b>반려 두 가지:</b> 정해 둔 단계로 되돌리거나, 단계를 유지한 채 "반려됨" 표시를 남깁니다. 표시가 남은 업무는 담당자가 재제출해야 다음으로 갑니다.</li>
+      <li><b>권한:</b> 역할(담당자·검토자·PM)과 "본인 담당만" 조건으로 판단합니다. 판단은 도메인 한 곳에서만 합니다.</li>
+      <li><b>동시 처리:</b> 저장은 "확인한 그 상태일 때만" 바꾸는 조건부 UPDATE라, 두 사람이 같은 업무를 동시에 넘기면 한 명만 성공합니다.</li>
+      <li><b>계획 진척률:</b> 계획 기간 중 오늘까지 지난 영업일의 비율. 지연은 계획과 실적의 차이를 그 작업의 영업일로 환산합니다(음력 공휴일은 단순화로 제외).</li>
+    </ul>
+    <p class="note">코드:
+      <a href="https://github.com/tjdxosla911/bottleneck-lab/blob/main/app/src/main/java/dev/m3/lab/pms/domain/Workflow.java" target="_blank" rel="noopener">Workflow.java</a> (처리 가능 여부 판단) ·
+      <a href="https://github.com/tjdxosla911/bottleneck-lab/blob/main/app/src/main/java/dev/m3/lab/pms/domain/Schedule.java" target="_blank" rel="noopener">Schedule.java</a> (계획 진척률·지연) ·
+      <a href="https://github.com/tjdxosla911/bottleneck-lab/blob/main/app/src/main/resources/db/migration/V11__pms_schema.sql" target="_blank" rel="noopener">V11__pms_schema.sql</a> (워크플로 데이터)</p>
+  </section>
+</main>
+<footer th:replace="~{layout :: footer}"></footer>
+</body>
+</html>
