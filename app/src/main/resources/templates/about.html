@@ -6,41 +6,70 @@
 <main class="wrap">
   <div class="hero">
     <div class="eyebrow">About</div>
-    <h1>Sungtae · Java/Spring 백엔드 9년차</h1>
+    <h1>Sungtae · Java/Spring 백엔드 개발자</h1>
     <p>느려진 이유를 숫자로 찾고, 고친 결과를 숫자로 증명합니다.</p>
   </div>
 
   <div class="ab-stats">
-    <div><b>8~9년</b><span>Java/Spring 실무</span></div>
-    <div><b>SI · SM</b><span>고객사 상주 개발·운영</span></div>
-    <div><b>3개</b><span>실측 병목 Lab 공개</span></div>
+    <div><b>8년+</b><span>IT 경력 (2014~)</span></div>
+    <div><b>6개 도메인</b><span>로그분석 · HR · 시공관리 · 커머스 · PMS 외</span></div>
+    <div><b>4개</b><span>실측 병목 Lab 공개</span></div>
     <div><b>24/365</b><span>직접 구축한 서버 운영</span></div>
   </div>
 
   <section>
     <h2>경력 흐름</h2>
+    <p class="note">회사·고객사명은 일부 가렸습니다. 전체 내용은 <a th:href="@{/files/resume.pdf}" download>경력서 PDF</a>에 있습니다.</p>
     <div class="ab-tl">
       <div class="ab-step">
-        <span class="ab-when">시작</span>
-        <h3>영업 현장</h3>
-        <p>전국을 다니며 고객을 만난 영업 경력. 요구사항을 업무 언어로 듣고 정리하는 힘의 출발점입니다.</p>
+        <span class="ab-when">2014.08 – 2018.03</span>
+        <h3>웹 로그 분석 솔루션</h3>
+        <p class="ab-org">어메***트 · 엔에****스</p>
+        <p>방문 수집 스크립트 설치·검수. 메일 접수 → Jira 티켓 자동 발행(영업일 기한 계산)으로 접수 업무 자동화.</p>
       </div>
       <div class="ab-step">
-        <span class="ab-when">전환</span>
-        <h3>비전공 → Java 개발자</h3>
-        <p>현업에서 직접 부딪히며 성장. Tomcat Connector → Filter Chain → DispatcherServlet까지 내부 동작을 파고들었습니다.</p>
+        <span class="ab-when">2018.04 – 2018.09</span>
+        <h3>출장 관리 시스템 개발</h3>
+        <p class="ab-org">비*트 · 고객사 현대엔*****</p>
+        <p>출장 관리 시스템 개발. Java · JSP · Oracle 10g · IBSheet.</p>
       </div>
       <div class="ab-step">
-        <span class="ab-when">커머스</span>
-        <h3>이벤트 오픈 트래픽 대응</h3>
-        <p>한정 이벤트가 열리는 순간 주문이 몰리는 환경을 경험했습니다.</p>
+        <span class="ab-when">2018.09 – 2018.11</span>
+        <h3>HR 개인평가 시스템 개발</h3>
+        <p class="ab-org">유*위즈 · 고객사 LG하**스</p>
+        <p>개인평가 시스템 개발. Java · JSP · jQuery · Oracle 10g.</p>
+      </div>
+      <div class="ab-step">
+        <span class="ab-when">2018.11 – 2020.12</span>
+        <h3>창호·특판·장식재 시공관리</h3>
+        <p class="ab-org">유*위즈 · 고객사 LG하**스</p>
+        <p>창호·특판·장식재 시스템 유지보수. Java · Oracle 11g · Angular.js · RUI · Android.</p>
+      </div>
+      <div class="ab-step">
+        <span class="ab-when">2021.07 – 2022.05</span>
+        <h3>화장품 자사몰 운영</h3>
+        <p class="ab-org">아이*크 · 고객사 바**코</p>
+        <p>클라이언트·어드민 유지보수, 한정 이벤트 오픈 시 주문 몰림 경험. Java · JSP · PostgreSQL.</p>
         <a class="ab-link" th:href="@{/labs/event-open}">→ Lab 1로 재현·해결</a>
       </div>
+      <div class="ab-step">
+        <span class="ab-when">2022.05 – 2022.07</span>
+        <h3>자체 솔루션 개발 · 팀장</h3>
+        <p class="ab-org">빈*이지</p>
+        <p>Node.js · Express · React · MySQL 기반 솔루션 개발·운영.</p>
+      </div>
+      <div class="ab-step">
+        <span class="ab-when">2022.09 – 2023.03</span>
+        <h3>렌탈 가전 자사몰 운영 · 팀장</h3>
+        <p class="ab-org">아이*크 · 고객사 코*이</p>
+        <p>클라이언트·어드민 유지보수. Java · JSP · MySQL.</p>
+      </div>
       <div class="ab-step now">
-        <span class="ab-when">현재 · 2026.12까지</span>
-        <h3>PMS 운영·개발 상주 프리랜서</h3>
-        <p>WBS, 일정·인력 관리 화면과 대량 엑셀 다운로드를 운영하며 성능·구조 개선을 맡고 있습니다.</p>
-        <a class="ab-link" th:href="@{/labs/excel-rush}">→ Lab 2로 재현·해결</a>
+        <span class="ab-when">2025.07 – 2026.12</span>
+        <h3>PMS 솔루션 개발 · 프리랜서</h3>
+        <p class="ab-org">피엠****스 · 고객사 SK A*</p>
+        <p>WBS · 진척률 · 워크플로 · 대량 엑셀 다운로드 개발·개선. Java · PostgreSQL · React.</p>
+        <a class="ab-link" th:href="@{/pms}">→ Mini PMS 데모</a>
       </div>
     </div>
   </section>
@@ -99,7 +128,7 @@
       <div class="ab-case">
         <span class="tag live">● 운영 중</span>
         <h3>이 사이트 · 홈 서버</h3>
-        <p>노트북을 Ubuntu 서버로 전환. Docker Compose로 앱·DB·Redis·데모 서버를 분리하고 Cloudflare Tunnel로 공개. 부하로 멈추면 앱이 스스로 재시작합니다.</p>
+        <p>노트북을 Ubuntu 서버로 전환. 앱·DB·데모 서버를 컨테이너로 나누고 Cloudflare Tunnel로 공개. 부하로 멈추면 앱이 스스로 재시작합니다.</p>
         <a class="ab-link" th:href="@{/architecture}">→ Architecture</a>
       </div>
       <div class="ab-case">
@@ -118,10 +147,10 @@
   <section>
     <h2>기술 스택</h2>
     <div class="ab-stack">
-      <div><h4>Backend</h4><p>Java 25 · Spring Boot · Spring Data JPA · QueryDSL · Virtual Threads</p></div>
-      <div><h4>Database</h4><p>PostgreSQL · Redis · 실행계획 분석 · 인덱스 설계 · Flyway</p></div>
-      <div><h4>Infra · 운영</h4><p>Docker Compose · Nginx · Cloudflare · Linux · k6 · Micrometer</p></div>
-      <div><h4>자동화 · AI</h4><p>n8n · Claude Code · MCP 서버 · LLM 에이전트 연동</p></div>
+      <div><h4>Backend</h4><p>Java · Spring Boot · Spring Data JPA · QueryDSL · JSP/Servlet · Node.js</p></div>
+      <div><h4>Database</h4><p>PostgreSQL · Oracle · MySQL · 실행계획 분석 · 인덱스 설계</p></div>
+      <div><h4>Frontend</h4><p>JavaScript · jQuery · React · Angular.js · IBSheet · RUI</p></div>
+      <div><h4>도구 · 자동화</h4><p>Git · Linux(CentOS) · k6 · n8n · Claude Code · MCP</p></div>
     </div>
   </section>
 
@@ -138,6 +167,7 @@
     <h2>연락</h2>
     <a class="btn primary" href="https://github.com/tjdxosla911" target="_blank" rel="noopener">GitHub</a>
     <a class="btn" href="https://github.com/tjdxosla911/bottleneck-lab" target="_blank" rel="noopener">이 사이트 소스 코드</a>
+    <a class="btn" th:href="@{/files/resume.pdf}" download>경력서 PDF</a>
   </section>
 </main>
 <footer th:replace="~{layout :: footer}"></footer>

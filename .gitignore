@@ -4,3 +4,4 @@ app/.gradle/
 .idea/
 *.iml
 bench/results/.raw-*
+app/src/main/resources/static/files/resume.pdf

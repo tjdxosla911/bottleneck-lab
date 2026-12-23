@@ -280,3 +280,4 @@ header.top .dd-menu b { display:block; font-size:15px; } header.top .dd-menu sma
 .pm-wf h3 { margin:0 0 4px; } .pm-tr { width:100%; font-size:13px; } .pm-tr td { padding:5px 4px; border-top:1px solid var(--line); }
 .pm-wfs > .pm-wf { min-width:0; } .pm-tr { table-layout:fixed; } .pm-tr td:nth-child(1) { width:40%; } .pm-tr td:nth-child(2) { width:36%; } .pm-tr td:nth-child(3) { width:24%; } .pm-tr .pm-kind { white-space:normal; display:inline-block; }
 .pm-tr td { white-space:normal !important; text-align:left !important; font-size:12.5px; }
+.ab-org{margin:0 0 6px !important;font-size:13px !important;color:var(--muted) !important}
