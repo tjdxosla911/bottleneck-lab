@@ -211,3 +211,20 @@ details pre{background:#f9fafb;border:1px solid var(--line);padding:10px;border-
 .hero.hero-top { padding:32px 0 24px; }
 .hero-art + main.wrap { padding-top:36px; }
 
+
+/* header: Labs dropdown */
+header.top { position:relative; z-index:20; background:#fff; }
+header.top nav { display:flex; align-items:center; }
+header.top .dd { position:relative; margin-left:18px; }
+header.top .dd-btn { background:none; border:0; padding:0; font:inherit; font-size:15px; color:var(--muted); cursor:pointer; }
+header.top .dd:hover .dd-btn, header.top .dd:focus-within .dd-btn { color:var(--ink); }
+header.top .dd-menu { display:none; position:absolute; right:-40px; top:100%; padding-top:12px; }
+header.top .dd:hover .dd-menu, header.top .dd:focus-within .dd-menu { display:block; }
+header.top .dd-menu::before { content:''; position:absolute; inset:12px 0 0; background:#fff; border:1px solid var(--line);
+  border-radius:14px; box-shadow:0 12px 32px rgba(17,24,39,.14); z-index:-1; }
+header.top .dd-menu a { display:flex; gap:12px; align-items:flex-start; margin:0; padding:12px 18px; width:300px; color:var(--ink); }
+header.top .dd-menu a:first-child { padding-top:16px; } header.top .dd-menu a:last-child { padding-bottom:16px; }
+header.top .dd-menu a:hover b { color:var(--accent); }
+header.top .dd-menu i { font-style:normal; font-weight:700; font-size:13px; color:#fff; background:var(--accent);
+  border-radius:8px; width:24px; height:24px; display:flex; align-items:center; justify-content:center; flex:none; margin-top:1px; }
+header.top .dd-menu b { display:block; font-size:15px; } header.top .dd-menu small { display:block; color:var(--muted); font-size:13px; }

@@ -12,10 +12,15 @@
     <a class="brand" th:href="@{/}">Bottleneck Lab</a>
     <nav>
       <a th:href="@{/}">홈</a>
-      <a th:href="@{/labs/event-open}">Lab 1</a>
-      <a th:href="@{/labs/excel-rush}">Lab 2</a>
-      <a th:href="@{/labs/index-misuse}">Lab 3</a>
-      <a th:href="@{/labs/progress}">Lab 4</a>
+      <div class="dd">
+        <button type="button" class="dd-btn" aria-haspopup="true">Labs <span aria-hidden="true">▾</span></button>
+        <div class="dd-menu" role="menu">
+          <a role="menuitem" th:href="@{/labs/event-open}"><i>1</i><span><b>이벤트 한정판 주문 폭주</b><small>동시 주문 처리 · 초과판매 0건</small></span></a>
+          <a role="menuitem" th:href="@{/labs/excel-rush}"><i>2</i><span><b>출근 시간 엑셀 다운로드 몰림</b><small>대용량 스트리밍 · 동시 실행 제한</small></span></a>
+          <a role="menuitem" th:href="@{/labs/index-misuse}"><i>3</i><span><b>인덱스가 있는데 느린 쿼리</b><small>실행계획으로 본 6가지 실수</small></span></a>
+          <a role="menuitem" th:href="@{/labs/progress}"><i>4</i><span><b>업무 진척률 재계산</b><small>10만 작업 · 저장 즉시 반영</small></span></a>
+        </div>
+      </div>
       <a th:href="@{/architecture}">Architecture</a>
       <a th:href="@{/about}">About</a>
       <a href="https://github.com/tjdxosla911/bottleneck-lab" target="_blank" rel="noopener">GitHub</a>
