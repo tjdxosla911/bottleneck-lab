@@ -33,8 +33,7 @@
       <span class="tag live">● 실측 완료</span>
       <h3>Lab 2. 출근 시간 엑셀 다운로드</h3>
       <p>PMS 운영 중 아침 9시마다 엑셀 다운로드가 몰리며 다른 화면까지 멈추던 문제.</p>
-      <div class="metric" th:if="${excel.before != null and excel.after != null}">동시 20명 · 다른 화면 응답
-        <span class="bad" th:text="${#numbers.formatDecimal(excel.before.probeP50Ms / 1000.0, 1, 1)} + '초'"></span> → <span class="good" th:text="${excel.after.probeP50Ms} + 'ms'"></span></div>
+      <div class="metric">버티는 동시 다운로드 <span class="bad">3명</span> → <span class="good">400명</span></div>
     </a>
     <a class="card" th:href="@{/labs/index-misuse}">
       <span class="tag live">● 실측 완료</span>

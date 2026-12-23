@@ -1,0 +1,17 @@
+{
+  "lab": "excel-rush",
+  "variant": "after",
+  "users": 400,
+  "at": "2026-12-23T05:01:35.091Z",
+  "downloadOk": 167,
+  "downloadUnfinished": 0,
+  "downloadFail": 233,
+  "downloadP95Ms": 59656,
+  "downloadMaxMs": 62429,
+  "probeP50Ms": 12,
+  "probeP95Ms": 98,
+  "probeMaxMs": 560,
+  "probeFail": 0,
+  "heapPeakMb": 449,
+  "dbWaitingMax": 0
+}

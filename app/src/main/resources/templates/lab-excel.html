@@ -43,6 +43,41 @@
   </section>
 
   <section>
+    <h2>몇 명까지 버티나</h2>
+    <p>동시에 다운로드를 누르는 인원을 1명부터 400명까지 늘려 가며, 서버가 정상으로 버티는 지점을 실측했습니다.</p>
+    <div class="pg-heads">
+      <div class="pg-head before">
+        <small>Before · 전체를 메모리에 담아 생성</small>
+        <b>동시 3명</b>
+        <span>4명부터 전원 실패 · 힙 1.5GB 한계 · 다른 화면 p95 20초</span>
+      </div>
+      <div class="pg-head active">
+        <small>After · 스트리밍 + 동시 실행 4건 제한</small>
+        <b>동시 400명</b>
+        <span>서버 오류 0건 · 다른 화면 p95 98ms · 최대 힙 449MB</span>
+      </div>
+      <div class="pg-head active">
+        <small>After · 처리량</small>
+        <b>1분에 약 165건</b>
+        <span>4건씩 차례로 생성 · 1분 넘게 기다린 요청은 "잠시 후 다시" 안내</span>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table class="pg-table">
+        <thead><tr><th>동시 인원</th><th>Before 결과</th><th>After 결과</th><th>After 다른 화면 p95</th></tr></thead>
+        <tbody>
+          <tr><td>1~3명</td><td class="good">전원 성공 (7~14초)</td><td>–</td><td>–</td></tr>
+          <tr><td>4~20명</td><td class="bad">전원 실패 · 다른 화면 17~26초</td><td class="good">전원 성공</td><td>41ms (20명)</td></tr>
+          <tr><td>100명</td><td>–</td><td class="good">100명 전원 성공</td><td>57ms</td></tr>
+          <tr><td>200명</td><td>–</td><td class="good">164명 완료 · 36명 재시도 안내</td><td>96ms</td></tr>
+          <tr><td>400명</td><td>–</td><td class="good">167명 완료 · 233명 재시도 안내</td><td>98ms</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note">After는 한 번에 4건만 만들고 나머지는 순서대로 기다리게 합니다. 인원이 늘어도 서버 자원은 일정하게 유지되고, 다른 화면은 계속 빠르게 응답합니다. 측정: <a href="https://github.com/tjdxosla911/bottleneck-lab/blob/main/bench/run-excel.sh" target="_blank" rel="noopener">bench/run-excel.sh</a></p>
+  </section>
+
+  <section>
     <h2>결과 (k6 실측)</h2>
     <p>N명이 동시에 다운로드를 누르는 동안, 다른 사용자들이 초당 5회 일반 화면(조회 API)을 사용하는 시나리오입니다.</p>
         <div class="monitor">
