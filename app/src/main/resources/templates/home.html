@@ -5,8 +5,12 @@
 <header th:replace="~{layout :: header}"></header>
 <div class="hero-art">
   <div class="hero-art-in">
-    <img th:src="@{/img/hero.webp}" width="1672" height="941" fetchpriority="high"
-         alt="병목(Bottle-neck)을 부수는 개발자: Lab 1~4 병을 한 번에 깨뜨리는 그림">
+    <img class="f0" th:src="@{/img/hero-0.webp}" width="1640" height="656" fetchpriority="high"
+         alt="병목(Bottle-neck)을 부수는 개발자: Lab 1~4 병 앞에 선 그림. 병에 마우스를 올리면 그 병을 깨뜨립니다">
+    <img class="fx f1" th:src="@{/img/hero-1.webp}" width="1640" height="656" alt="" aria-hidden="true">
+    <img class="fx f2" th:src="@{/img/hero-2.webp}" width="1640" height="656" alt="" aria-hidden="true">
+    <img class="fx f3" th:src="@{/img/hero-3.webp}" width="1640" height="656" alt="" aria-hidden="true">
+    <img class="fx f4" th:src="@{/img/hero-4.webp}" width="1640" height="656" alt="" aria-hidden="true">
     <a class="hs hs1" th:href="@{/labs/event-open}" aria-label="Lab 1 이벤트 오픈"></a>
     <a class="hs hs2" th:href="@{/labs/excel-rush}" aria-label="Lab 2 엑셀 다운로드"></a>
     <a class="hs hs3" th:href="@{/labs/index-misuse}" aria-label="Lab 3 인덱스"></a>
