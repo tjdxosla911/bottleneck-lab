@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head('Lab 4. 진척률은 왜 이 숫자인가 — Bottleneck Lab')}"></head>
+<body>
+<header th:replace="~{layout :: header}"></header>
+<main class="wrap" th:with="root=${report.root()}, v1=${root.byPolicy[1]}, v2=${root.byPolicy[2]}">
+  <div class="hero">
+    <div class="eyebrow">Lab 4 · 운영 병목</div>
+    <h1>진척률은 왜 이 숫자인가</h1>
+    <p>PMS 운영에서 반복되던 질문, "이 진척률 맞아요?"에 답하는 구조.
+       계산 규칙을 버전 있는 데이터로 두고, 계산할 수 없는 값은 사유와 함께 드러내고,
+       업무 1건 저장에는 그 업무의 상위만 다시 계산합니다.</p>
+  </div>
+
+  <section>
+    <h2>같은 WBS, 세 가지 계산</h2>
+    <div class="pg-heads">
+      <div class="pg-head before">
+        <small>Before · 코드에 고정된 계산</small>
+        <b th:text="${#numbers.formatDecimal(root.before, 1, 1)} + '%'"></b>
+        <span>모든 값이 숫자로 나와 추정값과 실제값이 섞여 보임</span>
+      </div>
+      <div class="pg-head" th:each="p : ${report.policies}" th:classappend="${p.version == report.activePolicy} ? 'active'"
+           th:with="r=${root.byPolicy[p.version]}">
+        <small th:text="'After · 정책 v' + ${p.version} + (${p.version == report.activePolicy} ? ' (현재 적용)' : '')"></small>
+        <b th:text="${r.measured} ? ${#numbers.formatDecimal(r.percent, 1, 1)} + '%' : '계산 대기'"></b>
+        <span th:text="${p.note} + ' · 계산 대기 ' + ${r.unmeasured} + '건'"></span>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table class="pg-table">
+        <thead><tr><th>WBS</th><th>업무</th><th>상태 → 분류</th><th>입력 진척</th><th>계획 공수</th>
+          <th class="bcol">Before</th>
+          <th th:each="p : ${report.policies}" th:text="'v' + ${p.version}"></th></tr></thead>
+        <tbody>
+        <tr th:each="r : ${report.rows}" th:classappend="${r.leaf} ? 'leaf' : 'sum'">
+          <td th:text="${r.code}"></td>
+          <td th:style="'padding-left:' + (8 + ${r.depth} * 18) + 'px'" th:text="${r.name}"></td>
+          <td>
+            <th:block th:if="${r.leaf}">
+              <span th:text="${r.statusName}"></span> →
+              <span th:if="${!#strings.isEmpty(r.category)}" th:text="${r.category}"></span>
+              <span th:if="${#strings.isEmpty(r.category)}" class="pg-miss">분류 지정 필요</span>
+            </th:block>
+          </td>
+          <td><th:block th:if="${r.leaf}"><span th:if="${r.progress != null}" th:text="${r.progress} + '%'"></span>
+            <span th:if="${r.progress == null}" class="pg-miss">빈 값</span></th:block></td>
+          <td><th:block th:if="${r.leaf}"><span th:if="${r.plannedHours != null}" th:text="${#numbers.formatDecimal(r.plannedHours, 1, 0)} + 'h'"></span>
+            <span th:if="${r.plannedHours == null}" class="pg-miss">빈 값</span></th:block></td>
+          <td class="bcol" th:text="${#numbers.formatDecimal(r.before, 1, 1)} + '%'"></td>
+          <td th:each="p : ${report.policies}" th:with="x=${r.byPolicy[p.version]}">
+            <th:block th:if="${x.measured}">
+              <b th:text="${#numbers.formatDecimal(x.percent, 1, 1)} + '%'"></b>
+              <small class="pg-cnt" th:if="${!r.leaf and x.unmeasured > 0}" th:text="'대기 ' + ${x.unmeasured}"></small>
+            </th:block>
+            <span th:if="${!x.measured}" class="pg-reason" th:text="${x.reason}"></span>
+          </td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="pg-why">
+      <div><h4>Before가 21.7%로 낮게 나온 이유</h4>
+        <ul>
+          <li><b>현행 분석</b>: 관리자가 만든 상태 이름 "완료됨"이 코드 속 "완료"와 달라 입력값 70%로 계산</li>
+          <li><b>업무 화면</b>: 빈 진척률이 0%로 바뀌어, 공수 200h짜리 업무가 전체를 끌어내림</li>
+          <li><b>배치</b>: 분류가 정해지기 전의 "보류" 상태가 20% 그대로 합산</li>
+          <li><b>DB 설계</b>: 빈 공수가 0h로 바뀌어 계산에서 조용히 빠짐</li>
+        </ul></div>
+      <div><h4>After가 하는 일</h4>
+        <ul>
+          <li>로직은 상태 <b>이름</b>이 아니라 <b>분류</b>(DONE 등)만 읽어 "완료됨"도 100%</li>
+          <li>계산할 수 없는 값은 사유와 함께 "계산 대기"로 표시하고, 상위 업무는 몇 건이 빠졌는지 함께 보여줌</li>
+          <li>가중치 방식은 정책 데이터. v1 → v2 전환은 설정 저장만으로 끝남</li>
+          <li>스냅샷마다 정책 버전을 저장해, 지난 수치도 어떤 규칙으로 나왔는지 설명 가능</li>
+        </ul></div>
+    </div>
+  </section>
+
+  <section th:if="${bench.before != null}">
+    <h2>업무 1건 저장 = 프로젝트 전체 재계산?</h2>
+    <p>105,051개 노드(단계 50 · 묶음 5,000 · 업무 100,000)짜리 WBS에서 담당자 한 명이 업무 1건의 진척률을 저장할 때 일어나는 일입니다.</p>
+    <div class="arch-cmp">
+      <div class="cmp-card">
+        <div class="cmp-band"><small>Before</small>전체 재계산</div>
+        <div class="pg-big bad" th:text="${#numbers.formatDecimal(bench.before.medianMs / 1000.0, 1, 1)} + '초'"></div>
+        <div class="pg-sub" th:text="'읽기 ' + ${#numbers.formatInteger(bench.before.nodesRead, 1, 'COMMA')} + '행 · 쓰기 ' + ${#numbers.formatInteger(bench.before.rowsWritten, 1, 'COMMA')} + '행'"></div>
+        <p class="pg-sub">저장 1건마다 프로젝트 전체를 읽고 모든 스냅샷을 다시 씀. 그동안 같은 프로젝트의 다른 저장은 잠금 대기.</p>
+      </div>
+      <div class="cmp-vs">VS</div>
+      <div class="cmp-card hex">
+        <div class="cmp-band"><small>After</small>상위 업무만 재계산</div>
+        <div class="pg-big good" th:text="${#numbers.formatDecimal(bench.after.medianMs, 1, 1)} + 'ms'"></div>
+        <div class="pg-sub" th:text="'읽기 ' + ${bench.after.nodesRead} + '행 · 쓰기 ' + ${bench.after.rowsWritten} + '행'"></div>
+        <p class="pg-sub">저장한 업무 → 묶음 → 단계 → 프로젝트. 각 상위는 자식들의 오늘자 스냅샷만 읽어 다시 계산.</p>
+      </div>
+    </div>
+    <p class="pg-ok" th:if="${bench.consistency != null}"
+       th:text="'정합성 검증: 증분 저장 ' + ${bench.consistency.saves} + '회 뒤 전체 재계산과 비교 → '
+         + ${#numbers.formatInteger(bench.consistency.rowsCompared, 1, 'COMMA')} + '행 중 다른 행 ' + ${bench.consistency.rowsDifferent} + '건'"></p>
+    <p class="note">각 방식 2회 예열 후 7회 중앙값, 저장할 업무는 매번 무작위.
+      <span th:text="'측정 시각: ' + ${bench.at}"></span></p>
+  </section>
+
+  <section>
+    <h2>설계 포인트</h2>
+    <div class="pg-points">
+      <div><h4>코드와 데이터의 경계</h4>
+        <p>코드: 상태 분류(TODO/IN_PROGRESS/DONE), 계산 알고리즘, 검증기.<br>
+           데이터: 상태 이름, 가중치 방식, 완료 처리 기준. 새 계산 방식은 개발로, 기존 방식의 선택은 설정으로.</p></div>
+      <div><h4>스냅샷: 자연키 + upsert</h4>
+        <p>PK는 (node_id, base_date) 하나뿐. <code>INSERT … ON CONFLICT DO UPDATE</code> 한 문장으로 원자적으로 갱신하고,
+           JPA merge()의 조회 후 저장 경쟁을 피합니다.</p></div>
+      <div><h4>프로젝트 단위 잠금</h4>
+        <p>형제 업무 둘이 동시에 저장되면 같은 상위를 서로 덮어씁니다. 트랜잭션 범위의 advisory lock으로
+           프로젝트별 재계산을 한 줄로 세우고, 커밋과 함께 자동 해제합니다.</p></div>
+      <div><h4>야간 보정</h4>
+        <p>매일 첫 계산은 전체 재계산으로 오늘자 스냅샷을 만들고, 낮 동안은 증분으로 갱신합니다.
+           오늘자 행이 비어 있으면 증분 경로가 스스로 전체 재계산으로 전환합니다.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>코드</h2>
+    <ul>
+      <li><a href="https://github.com/tjdxosla911/bottleneck-lab/blob/main/app/src/main/java/dev/m3/lab/progress/domain/ProgressCalculator.java" target="_blank" rel="noopener">ProgressCalculator.java</a> — 정책으로 움직이는 계산 규칙 (Spring·JPA 의존 0)</li>
+      <li><a href="https://github.com/tjdxosla911/bottleneck-lab/blob/main/app/src/main/java/dev/m3/lab/progress/domain/HardcodedProgressCalculator.java" target="_blank" rel="noopener">HardcodedProgressCalculator.java</a> — Before: 상태 이름·빈 값 처리·가중치가 코드에 고정</li>
+      <li><a href="https://github.com/tjdxosla911/bottleneck-lab/blob/main/app/src/main/java/dev/m3/lab/progress/application/service/IncrementalRecalculationService.java" target="_blank" rel="noopener">IncrementalRecalculationService.java</a> — 상위 업무만 재계산</li>
+      <li><a href="https://github.com/tjdxosla911/bottleneck-lab/blob/main/app/src/main/java/dev/m3/lab/progress/adapter/out/persistence/SnapshotJdbcAdapter.java" target="_blank" rel="noopener">SnapshotJdbcAdapter.java</a> — 자연키 upsert, 배치 쓰기</li>
+      <li><a href="https://github.com/tjdxosla911/bottleneck-lab/blob/main/app/src/test/java/dev/m3/lab/progress/domain/ProgressCalculatorTest.java" target="_blank" rel="noopener">ProgressCalculatorTest.java</a> — DB 없이 도는 규칙 테스트</li>
+      <li><a href="https://github.com/tjdxosla911/bottleneck-lab/blob/main/bench/run-progress.sh" target="_blank" rel="noopener">run-progress.sh</a> — 측정과 10만 행 정합성 검증</li>
+    </ul>
+  </section>
+</main>
+<footer th:replace="~{layout :: footer}"></footer>
+</body>
+</html>

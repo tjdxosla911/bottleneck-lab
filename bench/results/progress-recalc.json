@@ -1,0 +1,43 @@
+{
+  "lab": "progress-recalc",
+  "at": "2026-12-23T01:07:33+00:00",
+  "nodes": 105051,
+  "before": {
+    "variant": "before",
+    "medianMs": 6089.09,
+    "nodesRead": 105051,
+    "rowsWritten": 105051,
+    "runs": [
+      6000.48,
+      6006.54,
+      6272.82,
+      6180.84,
+      6271.35,
+      6086.17,
+      6089.09
+    ]
+  },
+  "after": {
+    "variant": "after",
+    "medianMs": 10.96,
+    "nodesRead": 174,
+    "rowsWritten": 4,
+    "runs": [
+      10.69,
+      10.45,
+      10.6,
+      12.16,
+      13.73,
+      11.51,
+      10.96
+    ]
+  },
+  "consistency": {
+    "saves": 200,
+    "incrementalRoot": 53.7,
+    "rebuildRoot": 53.7,
+    "rebuildMs": 5952.42,
+    "rowsCompared": 105051,
+    "rowsDifferent": 0
+  }
+}
