@@ -49,7 +49,7 @@
         <span class="ab-when">2021.07 – 2022.05</span>
         <h3>화장품 자사몰 운영</h3>
         <p class="ab-org">아이*크 · 고객사 바**코</p>
-        <p>클라이언트·어드민 유지보수, 한정 이벤트 오픈 시 주문 몰림 경험. Java · JSP · PostgreSQL.</p>
+        <p>클라이언트·어드민 유지보수, 세일즈포스 중복 호출 버그 수정, 메인 매대 무한 스크롤 개선. Java · JSP · PostgreSQL.</p>
         <a class="ab-link" th:href="@{/labs/event-open}">→ Lab 1로 재현·해결</a>
       </div>
       <div class="ab-step">
@@ -117,6 +117,22 @@
           <dt>해결</dt><dd>메인 화면 조회 쿼리를 튜닝해 최적화</dd>
           <dt>기술</dt><dd>Java · JSP · Oracle 11g</dd>
           <dt>효과</dt><dd>대리점이 로그인하자마자 보는 첫 화면의 대기 시간 단축</dd>
+        </dl>
+      </div>
+      <div class="ab-case">
+        <h3>외부 CRM 중복 호출 버그</h3>
+        <dl>
+          <dt>문제</dt><dd>마이페이지 진입 시 세일즈포스를 호출하는 레거시 코드가, 사용자가 로그인한 횟수만큼 요청을 반복해서 보냄</dd>
+          <dt>해결</dt><dd>원인을 찾아 진입 한 번에 한 번만 호출하도록 수정</dd>
+          <dt>효과</dt><dd>불필요한 외부 호출을 없애 마이페이지 응답과 연계 부하를 함께 줄임</dd>
+        </dl>
+      </div>
+      <div class="ab-case">
+        <h3>메인 매대 무한 스크롤</h3>
+        <dl>
+          <dt>문제</dt><dd>세일·이벤트 상품 매대 섹션을 메인 진입 때 한꺼번에 불러와 첫 화면이 느림</dd>
+          <dt>해결</dt><dd>주도적으로 무한 스크롤을 도입해 보이는 만큼만 나눠서 로딩</dd>
+          <dt>효과</dt><dd>첫 화면이 빨리 뜨고, 사용자 경험 면에서 좋은 평가</dd>
         </dl>
       </div>
       <div class="ab-case">
