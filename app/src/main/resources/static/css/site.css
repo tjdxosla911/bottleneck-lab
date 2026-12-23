@@ -281,3 +281,4 @@ header.top .dd-menu b { display:block; font-size:15px; } header.top .dd-menu sma
 .pm-wfs > .pm-wf { min-width:0; } .pm-tr { table-layout:fixed; } .pm-tr td:nth-child(1) { width:40%; } .pm-tr td:nth-child(2) { width:36%; } .pm-tr td:nth-child(3) { width:24%; } .pm-tr .pm-kind { white-space:normal; display:inline-block; }
 .pm-tr td { white-space:normal !important; text-align:left !important; font-size:12.5px; }
 .ab-org{margin:0 0 6px !important;font-size:13px !important;color:var(--muted) !important}
+.pm-rules td{white-space:normal;text-align:left;vertical-align:top;font-size:14px;line-height:1.6} .pm-rules th{text-align:left} .pm-rules td:first-child{width:110px;white-space:nowrap} .pm-rules td:last-child{width:300px;color:var(--muted)}

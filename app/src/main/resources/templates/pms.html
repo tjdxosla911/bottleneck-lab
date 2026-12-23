@@ -137,15 +137,22 @@
 
   <section>
     <h2>규칙 요약</h2>
-    <ul>
-      <li><b>진척률:</b> 업무 = 현재 단계의 값 · 작업 = 연결된 모든 업무(하위 업무 포함)의 평균 · 상위 = 수동 가중치 평균. 반려로 이전 단계에 돌아가면 그 단계 값으로 내려갑니다.</li>
-      <li><b>반려 두 가지:</b> 정해 둔 단계로 되돌리거나, 단계를 유지한 채 "반려됨" 표시를 남깁니다. 표시가 남은 업무는 담당자가 재제출해야 다음으로 갑니다.</li>
-      <li><b>권한:</b> 역할(담당자·검토자·PM)과 "본인 담당만" 조건으로 판단합니다. 판단은 도메인 한 곳에서만 합니다.</li>
-      <li><b>동시 처리:</b> 저장은 "확인한 그 상태일 때만" 바꾸는 조건부 UPDATE라, 두 사람이 같은 업무를 동시에 넘기면 한 명만 성공합니다.</li>
-      <li><b>계획 진척률:</b> 계획 기간 중 오늘까지 지난 영업일의 비율. 지연은 계획과 실적의 차이를 그 작업의 영업일로 환산합니다(음력 공휴일은 단순화로 제외).</li>
-    </ul>
+    <div class="table-wrap">
+      <table class="pm-rules">
+        <thead><tr><th>구분</th><th>규칙</th><th>데모에서 확인</th></tr></thead>
+        <tbody>
+          <tr><td><b>진척률</b></td><td>업무 = 현재 단계의 값<br>작업 = 연결된 모든 업무(하위 포함)의 평균<br>상위 = 수동 가중치 평균</td><td>업무를 넘기면 "작업 23.3% → 33.3% · 프로젝트 …" 알림</td></tr>
+          <tr><td><b>업무 계층</b></td><td>요구사항 › 설계 › 개발 › 테스트(› 결함) › 이행 › 산출물<br>단계를 건너뛰거나 다른 작업의 업무 밑으로는 연결 불가</td><td>WBS에서 회원가입 ▸ 펼치기</td></tr>
+          <tr><td><b>반려</b></td><td>① 정해 둔 단계로 되돌림 → 진척률이 그 단계 값으로 내려감<br>② 단계 유지 + "반려됨" 표시 → 담당자가 재제출해야 진행</td><td>박서준(검토자)으로 테스트 "반려 · 재수행"</td></tr>
+          <tr><td><b>권한</b></td><td>역할(담당자·검토자·PM) + "본인 담당만" 조건<br>판단은 도메인 한 곳에서만</td><td>회색 버튼을 눌러 서버의 거부 사유 확인</td></tr>
+          <tr><td><b>동시 처리</b></td><td>"확인한 그 상태일 때만" 바꾸는 조건부 UPDATE<br>두 사람이 동시에 넘기면 한 명만 성공</td><td>두 탭에서 같은 버튼 누르기</td></tr>
+          <tr><td><b>계획 진척률</b></td><td>계획 기간 중 오늘까지 지난 영업일의 비율<br>지연 = (계획 − 실적)을 영업일로 환산 (음력 공휴일 제외)</td><td>WBS 막대의 검은 선 = 계획, 지연 태그</td></tr>
+        </tbody>
+      </table>
+    </div>
     <p class="note">코드:
       <a href="https://github.com/tjdxosla911/bottleneck-lab/blob/main/app/src/main/java/dev/m3/lab/pms/domain/Workflow.java" target="_blank" rel="noopener">Workflow.java</a> (처리 가능 여부 판단) ·
+      <a href="https://github.com/tjdxosla911/bottleneck-lab/blob/main/app/src/main/java/dev/m3/lab/pms/domain/Trace.java" target="_blank" rel="noopener">Trace.java</a> (업무 계층) ·
       <a href="https://github.com/tjdxosla911/bottleneck-lab/blob/main/app/src/main/java/dev/m3/lab/pms/domain/Schedule.java" target="_blank" rel="noopener">Schedule.java</a> (계획 진척률·지연) ·
       <a href="https://github.com/tjdxosla911/bottleneck-lab/blob/main/app/src/main/resources/db/migration/V11__pms_schema.sql" target="_blank" rel="noopener">V11__pms_schema.sql</a> (워크플로 데이터)</p>
   </section>
