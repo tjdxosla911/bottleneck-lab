@@ -51,10 +51,12 @@ public class PmsService implements ViewProjectUseCase, MoveWorkItemUseCase {
             Figures f = fig.get(t.id());
             boolean leaf = !parents.contains(t.id());
             if (leaf && f.lagDays() > 0) delayed++;
-            List<ItemView> views = itemsByTask.getOrDefault(t.id(), List.of()).stream()
-                    .map(i -> itemView(i, me, workflows.get(i.type()), byId)).toList();
-            rows.add(new Row(t.id(), t.wbsCode().split("\\.").length - 1, t.wbsCode(), t.name(), f.start(), f.end(),
-                    f.planned(), f.actual(), f.lagDays(), leaf, views));
+            List<ItemView> views = new ArrayList<>();
+            List<WorkItem> linked = itemsByTask.getOrDefault(t.id(), List.of());
+            walk(linked, null, t.depth(), "t" + t.id(), me, workflows, byId, views);
+            rows.add(new Row(t.id(), "t" + t.id(), t.parentId() == null ? null : "t" + t.parentId(), t.depth(),
+                    t.wbsCode(), t.name(), f.start(), f.end(), f.planned(), f.actual(), f.lagDays(), leaf,
+                    !leaf || !linked.isEmpty(), views));
         }
         Figures root = fig.get(ProjectCalculator.rootId(tasks));
         Double spi = root.planned() == 0 ? null : root.actual() / root.planned();
@@ -82,7 +84,19 @@ public class PmsService implements ViewProjectUseCase, MoveWorkItemUseCase {
         return new Dashboard(me, members, today, kpi, rows, history, wf);
     }
 
-    private static ItemView itemView(WorkItem i, Member me, Workflow w, Map<String, Member> byId) {
+    /** Depth-first over the trace tree, so each item is listed right under the item it traces to. */
+    private static void walk(List<WorkItem> linked, Long parent, int depth, String parentNode, Member me,
+                             Map<String, Workflow> workflows, Map<String, Member> byId, List<ItemView> out) {
+        for (WorkItem i : linked) {
+            if (!Objects.equals(i.parentId(), parent)) continue;
+            boolean kids = linked.stream().anyMatch(x -> Objects.equals(x.parentId(), i.id()));
+            out.add(itemView(i, me, workflows.get(i.type()), byId, depth + 1, parentNode, kids));
+            walk(linked, i.id(), depth + 1, "i" + i.id(), me, workflows, byId, out);
+        }
+    }
+
+    private static ItemView itemView(WorkItem i, Member me, Workflow w, Map<String, Member> byId,
+                                     int depth, String parentNode, boolean hasChildren) {
         int current = w.step(i.step()).seq();
         List<StepView> steps = w.steps().stream().map(s -> new StepView(s.name(), s.progress(),
                 s.seq() < current ? "done" : s.seq() == current ? "current" : "todo")).toList();
@@ -91,7 +105,7 @@ public class PmsService implements ViewProjectUseCase, MoveWorkItemUseCase {
             return new Action(t.id(), t.label(), t.kind().name(), no.isEmpty(), no.orElse(null));
         }).toList();
         Member a = byId.get(i.assigneeId());
-        return new ItemView(i.id(), w.name(), i.title(), a == null ? i.assigneeId() : a.name(), me.id().equals(i.assigneeId()),
+        return new ItemView(i.id(), "i" + i.id(), parentNode, depth, hasChildren, i.type(), w.name(), i.title(), a == null ? i.assigneeId() : a.name(), me.id().equals(i.assigneeId()),
                 i.rejected(), w.progressOf(i), steps, actions);
     }
 

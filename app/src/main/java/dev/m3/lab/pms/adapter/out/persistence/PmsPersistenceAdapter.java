@@ -14,7 +14,7 @@ import java.util.*;
 @Component
 class PmsPersistenceAdapter implements PmsReadPort, PmsWritePort {
 
-    private static final List<String> TYPE_ORDER = List.of("REQ", "DEV", "DEF");
+    private static final List<String> TYPE_ORDER = List.of("REQ", "DES", "DEV", "TST", "DEF", "MIG", "DOC");
 
     private final PmsMemberRepository members;
     private final PmsWorkflowRepository workflows;
@@ -82,7 +82,7 @@ class PmsPersistenceAdapter implements PmsReadPort, PmsWritePort {
     }
 
     private static WorkItem toDomain(WorkItemJpa e) {
-        return new WorkItem(e.id, e.taskId, e.type, e.title, e.assigneeId, e.stepCode, e.rejected);
+        return new WorkItem(e.id, e.taskId, e.parentId, e.type, e.title, e.assigneeId, e.stepCode, e.rejected);
     }
 
     @Override
@@ -138,6 +138,7 @@ class PmsPersistenceAdapter implements PmsReadPort, PmsWritePort {
             WorkItemJpa e = new WorkItemJpa();
             e.id = i.id();
             e.taskId = i.taskId();
+            e.parentId = i.parentId();
             e.type = i.type();
             e.title = i.title();
             e.assigneeId = i.assigneeId();

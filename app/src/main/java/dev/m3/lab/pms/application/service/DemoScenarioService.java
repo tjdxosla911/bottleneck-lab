@@ -5,6 +5,7 @@ import dev.m3.lab.pms.application.port.out.PmsReadPort.HistoryEntry;
 import dev.m3.lab.pms.application.port.out.PmsReadPort.TaskRow;
 import dev.m3.lab.pms.application.port.out.PmsWritePort;
 import dev.m3.lab.pms.domain.BusinessCalendar;
+import dev.m3.lab.pms.domain.Trace;
 import dev.m3.lab.pms.domain.WorkItem;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -14,7 +15,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * A small project in mid-flight: analysis nearly done, design under review, development started, one task late.
+ * A small project in mid-flight: sign-up has reached test and migration, the rest trails behind.
  * Dates are business-day offsets from today, so planned progress always means something.
  */
 @Service
@@ -34,45 +35,42 @@ public class DemoScenarioService implements ResetDemoUseCase {
         LocalDate t = clock.today();
         List<TaskRow> tasks = new ArrayList<>();
         tasks.add(new TaskRow(1, null, "1", "0001", "고객 포털 구축", null, null, null));
-        phase(tasks, 10, "1.1", "0001.0001", "분석", 20);
-        leaf(tasks, 11, 10, "1.1.1", "0001.0001.0001", "요구사항 정의", t, -16, -9);
-        leaf(tasks, 12, 10, "1.1.2", "0001.0001.0002", "현행 시스템 분석", t, -13, -7);
-        phase(tasks, 20, "1.2", "0001.0002", "설계", 30);
-        leaf(tasks, 21, 20, "1.2.1", "0001.0002.0001", "화면 설계", t, -7, 3);
-        leaf(tasks, 22, 20, "1.2.2", "0001.0002.0002", "DB 설계", t, -5, 2);
-        phase(tasks, 30, "1.3", "0001.0003", "개발", 40);
-        leaf(tasks, 31, 30, "1.3.1", "0001.0003.0001", "공통 모듈", t, -3, 8);
-        leaf(tasks, 32, 30, "1.3.2", "0001.0003.0002", "일정 관리 화면", t, 1, 12);
-        leaf(tasks, 33, 30, "1.3.3", "0001.0003.0003", "결함 조치", t, -2, 6);
-        phase(tasks, 40, "1.4", "0001.0004", "테스트", 10);
-        leaf(tasks, 41, 40, "1.4.1", "0001.0004.0001", "통합 테스트", t, 10, 18);
+        phase(tasks, 10, "1.1", "0001.0001", "회원", 30);
+        leaf(tasks, 11, 10, "1.1.1", "0001.0001.0001", "회원가입", t, -18, -2);
+        leaf(tasks, 12, 10, "1.1.2", "0001.0001.0002", "로그인 · 권한", t, -12, 4);
+        phase(tasks, 20, "1.2", "0001.0002", "일정 관리", 50);
+        leaf(tasks, 21, 20, "1.2.1", "0001.0002.0001", "WBS 조회", t, -8, 8);
+        leaf(tasks, 22, 20, "1.2.2", "0001.0002.0002", "진척률 입력", t, -3, 12);
+        phase(tasks, 30, "1.3", "0001.0003", "공지", 20);
+        leaf(tasks, 31, 30, "1.3.1", "0001.0003.0001", "공지 게시판", t, 2, 15);
 
+        // Parents before children. Chain: 요구사항 > 설계 > 개발 > 테스트 (> 결함) > 이행 > 산출물.
         List<WorkItem> items = List.of(
-                item(101, 11, "REQ", "회원 요구사항 정의서", "kim", "APPROVED", false),
-                item(102, 11, "REQ", "일정 요구사항 정의서", "lee", "APPROVED", false),
-                item(103, 11, "REQ", "권한 요구사항 정의서", "kim", "REVIEWED", false),
-                item(104, 12, "REQ", "현행 업무 흐름도", "lee", "APPROVED", false),
-                item(105, 12, "REQ", "현행 데이터 분석서", "kim", "REVIEW", false),
-                item(106, 21, "REQ", "메인 대시보드 화면 설계", "kim", "REVIEW", false),
-                item(107, 21, "REQ", "WBS 화면 설계", "lee", "DRAFT", false),
-                item(108, 21, "REQ", "결재 화면 설계", "kim", "DRAFT", false),
-                item(109, 22, "REQ", "ERD", "lee", "REVIEWED", false),
-                item(110, 22, "REQ", "테이블 정의서", "lee", "DRAFT", false),
-                item(111, 31, "DEV", "공통 코드 API", "kim", "CODING", false),
-                item(112, 31, "DEV", "권한 체크 모듈", "lee", "CR", false),
-                item(113, 31, "DEV", "엑셀 다운로드 공통", "kim", "START", false),
-                item(114, 32, "DEV", "WBS 트리 조회", "lee", "START", false),
-                item(115, 32, "DEV", "진척률 입력", "kim", "START", false),
-                item(116, 33, "DEF", "정렬 순서 오류", "kim", "FIXED", true),
-                item(117, 33, "DEF", "권한 없는 버튼 노출", "lee", "FIXING", false),
-                item(118, 33, "DEF", "날짜 입력 검증 누락", "kim", "VERIFIED", false),
-                item(119, 41, "DEV", "통합 테스트 시나리오", "lee", "START", false));
+                item(101, 11, null, "REQ", "회원가입 요구사항", "kim", "APPROVED", false),
+                item(102, 11, 101L, "DES", "회원가입 화면 설계", "kim", "APPROVED", false),
+                item(103, 11, 102L, "DEV", "회원가입 API", "lee", "DONE", false),
+                item(104, 11, 103L, "TST", "회원가입 통합 테스트", "lee", "RAN", false),
+                item(105, 11, 104L, "DEF", "중복 가입 허용", "kim", "FIXED", true),
+                item(106, 11, 104L, "MIG", "기존 회원 데이터 이행", "lee", "PLAN", false),
+                item(107, 11, 106L, "DOC", "회원 이행 결과서", "lee", "DRAFT", false),
+                item(111, 12, null, "REQ", "로그인 요구사항", "kim", "APPROVED", false),
+                item(112, 12, 111L, "DES", "로그인 화면 설계", "kim", "APPROVED", false),
+                item(113, 12, 112L, "DEV", "로그인 API", "kim", "CR", false),
+                item(114, 12, 112L, "DEV", "비밀번호 재설정", "lee", "CODING", false),
+                item(115, 12, null, "REQ", "권한 요구사항", "lee", "REVIEWED", false),
+                item(116, 12, 115L, "DES", "권한 체크 설계", "lee", "REVIEW", false),
+                item(121, 21, null, "REQ", "WBS 조회 요구사항", "lee", "APPROVED", false),
+                item(122, 21, 121L, "DES", "WBS 트리 화면 설계", "lee", "REVIEW", false),
+                item(123, 21, 121L, "DES", "WBS 엑셀 다운로드 설계", "kim", "DRAFT", false),
+                item(131, 22, null, "REQ", "진척률 입력 요구사항", "kim", "REVIEWED", false),
+                item(141, 31, null, "REQ", "공지 게시판 요구사항", "lee", "DRAFT", false));
+        Trace.check(items);
 
         var at = clock.now();
         List<HistoryEntry> history = List.of(
-                new HistoryEntry(116, "park", "FIXED", "FIXED", "REJECT", "반려 · 상태 유지", at.minusMinutes(40)),
-                new HistoryEntry(112, "lee", "CODING", "CR", "FORWARD", "리뷰 요청", at.minusMinutes(25)),
-                new HistoryEntry(109, "park", "REVIEW", "REVIEWED", "FORWARD", "검토 완료", at.minusMinutes(10)));
+                new HistoryEntry(105, "park", "FIXED", "FIXED", "REJECT", "반려 · 상태 유지", at.minusMinutes(40)),
+                new HistoryEntry(113, "kim", "CODING", "CR", "FORWARD", "리뷰 요청", at.minusMinutes(25)),
+                new HistoryEntry(104, "lee", "RUNNING", "RAN", "FORWARD", "수행 완료", at.minusMinutes(10)));
         write.replaceScenario(tasks, items, history);
     }
 
@@ -86,7 +84,8 @@ public class DemoScenarioService implements ResetDemoUseCase {
                 BusinessCalendar.shift(today, from), BusinessCalendar.shift(today, to)));
     }
 
-    private static WorkItem item(long id, long task, String type, String title, String who, String step, boolean rejected) {
-        return new WorkItem(id, task, type, title, who, step, rejected);
+    private static WorkItem item(long id, long task, Long parent, String type, String title, String who, String step,
+                                 boolean rejected) {
+        return new WorkItem(id, task, parent, type, title, who, step, rejected);
     }
 }

@@ -15,11 +15,14 @@ public interface ViewProjectUseCase {
 
     record Kpi(double planned, double actual, Double spi, int delayedTasks, int items, int rejectedItems) { }
 
-    record Row(long id, int depth, String wbsCode, String name, LocalDate start, LocalDate end, double planned,
-               double actual, int lagDays, boolean leaf, List<ItemView> items) { }
+    /** node / parentNode: "t11", "i101" ids for the collapsible tree. items: the task's trace tree, depth-first. */
+    record Row(long id, String node, String parentNode, int depth, String wbsCode, String name, LocalDate start,
+               LocalDate end, double planned, double actual, int lagDays, boolean leaf, boolean hasChildren,
+               List<ItemView> items) { }
 
-    record ItemView(long id, String typeName, String title, String assigneeName, boolean mine, boolean rejected,
-                    int progress, List<StepView> steps, List<Action> actions) { }
+    record ItemView(long id, String node, String parentNode, int depth, boolean hasChildren, String type, String typeName,
+                    String title, String assigneeName, boolean mine, boolean rejected, int progress,
+                    List<StepView> steps, List<Action> actions) { }
 
     record StepView(String name, int progress, String state) { }     // done | current | todo
 

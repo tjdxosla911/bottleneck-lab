@@ -84,6 +84,7 @@ final class PmsEntities {
     static class WorkItemJpa {
         @Id Long id;
         @Column(name = "task_id") Long taskId;
+        @Column(name = "parent_id") Long parentId;
         String type;
         String title;
         @Column(name = "assignee_id") String assigneeId;

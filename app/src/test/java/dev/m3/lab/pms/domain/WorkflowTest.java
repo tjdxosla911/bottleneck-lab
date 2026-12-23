@@ -25,7 +25,7 @@ class WorkflowTest {
     private static final Member CHOI = new Member("choi", "최", Role.PM);
 
     private static WorkItem at(String step, boolean rejected) {
-        return new WorkItem(1, 1, "DEF", "결함", "kim", step, rejected);
+        return new WorkItem(1, 1, null, "DEF", "결함", "kim", step, rejected);
     }
 
     @Test

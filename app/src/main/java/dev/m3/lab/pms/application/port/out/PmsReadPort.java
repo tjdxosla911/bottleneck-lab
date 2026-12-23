@@ -13,7 +13,12 @@ import java.util.Optional;
 public interface PmsReadPort {
 
     record TaskRow(long id, Long parentId, String wbsCode, String sortKey, String name, Double weight,
-                   LocalDate start, LocalDate end) { }
+                   LocalDate start, LocalDate end) {
+
+        public int depth() {
+            return wbsCode.split("\\.").length - 1;
+        }
+    }
 
     record HistoryEntry(long itemId, String memberId, String from, String to, String kind, String label, LocalDateTime at) { }
 
