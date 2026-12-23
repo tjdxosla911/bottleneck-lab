@@ -211,17 +211,3 @@ details pre{background:#f9fafb;border:1px solid var(--line);padding:10px;border-
 .hero.hero-top { padding:32px 0 24px; }
 .hero-art + main.wrap { padding-top:36px; }
 
-/* cost card: measured values vs editable assumptions */
-.cost { display:grid; grid-template-columns:repeat(4,1fr); gap:14px; margin:12px 0 8px; }
-.cost-step { border:2px solid #d1d5db; border-radius:16px; padding:18px 20px; background:#fff; position:relative; }
-.cost-step:not(:last-child)::after { content:'→'; position:absolute; right:-13px; top:44px; color:#9ca3af; font-weight:700; }
-.cost-step small { display:block; font-weight:700; color:var(--muted); }
-.cost-step > b { display:block; font-size:30px; margin:4px 0 10px; }
-.cost-step.loss { border-color:#fca5a5; background:#fef2f2; } .cost-step.loss > b { color:var(--bad); }
-.cost-step.fixed > b { color:var(--good); }
-.cost-step.result { border-color:var(--accent); box-shadow:0 6px 24px rgba(37,99,235,.14); } .cost-step.result > b { color:var(--accent); }
-.cost-step ul { list-style:none; margin:0; padding:0; font-size:14px; color:#374151; }
-.cost-step li { margin:6px 0; } .cost-step em { color:var(--muted); font-style:normal; font-size:13px; }
-.cost-step input { width:84px; padding:3px 6px; border:1px solid #93c5fd; border-radius:6px; font:inherit; background:#eff6ff; text-align:right; }
-.cost-badge { display:inline-block; font-size:11px; font-weight:700; border-radius:5px; padding:1px 6px; margin-right:4px; vertical-align:1px; }
-.cost-badge.m { background:#dcfce7; color:#166534; } .cost-badge.a { background:#dbeafe; color:#1e40af; }
