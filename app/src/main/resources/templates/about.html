@@ -79,38 +79,17 @@
     <p class="note">고객사 코드와 데이터는 공개 대상이 아니므로, 문제와 해법의 구조만 정리했습니다.</p>
     <div class="ab-cases three">
       <div class="ab-case">
-        <h3>WBS 계층 정렬</h3>
+        <span class="ab-when">2014 – 2018 · 웹 로그 분석</span>
+        <h3>설치 문의 티켓 자동 발행</h3>
         <dl>
-          <dt>문제</dt><dd>1, 1.1, 1.10, 1.2 순으로 정렬되어 업무 순서와 어긋남</dd>
-          <dt>해결</dt><dd>0001.0001 형태의 정렬 전용 키 컬럼을 두고 조회 시 그대로 사용</dd>
-          <dt>효과</dt><dd>계층 깊이와 상관없이 ORDER BY 한 번으로 정확한 순서</dd>
+          <dt>문제</dt><dd>메일로 들어온 설치 문의를 담당자가 직접 읽고 Jira 티켓을 발행, 처리 기한도 영업일을 세어 직접 입력</dd>
+          <dt>해결</dt><dd>크론으로 메일함을 주기적으로 읽어 접수 메일을 판별하고, 영업일 기준 기한을 계산해 티켓 자동 발행</dd>
+          <dt>기술</dt><dd>Java · JSP · crontab · Jira</dd>
+          <dt>효과</dt><dd>담당자는 접수 정리 대신 본업에 집중, 기한은 같은 규칙으로 일정하게</dd>
         </dl>
       </div>
       <div class="ab-case">
-        <h3>JOIN · COUNT 쿼리 개선</h3>
-        <dl>
-          <dt>문제</dt><dd>목록 화면 하나에 다중 JOIN과 건수 집계가 겹쳐 응답 지연</dd>
-          <dt>해결</dt><dd>실행계획으로 원인 확인 → 집계 분리, 조건 순서에 맞춘 인덱스</dd>
-          <dt>효과</dt><dd>같은 원리를 <a th:href="@{/labs/index-misuse}">Lab 3</a>에서 6가지 케이스로 실측</dd>
-        </dl>
-      </div>
-      <div class="ab-case">
-        <h3>API 분리와 하위 호환</h3>
-        <dl>
-          <dt>문제</dt><dd>기존 화면이 쓰는 API에 신규 요구가 계속 덧붙여짐</dd>
-          <dt>해결</dt><dd>신규 API를 분리하고 기존 API는 계약 그대로 유지</dd>
-          <dt>효과</dt><dd>기존 화면은 그대로 동작하고, 신규 기능은 독립적으로 배포</dd>
-        </dl>
-      </div>
-      <div class="ab-case">
-        <h3>공통 컴포넌트 표준화</h3>
-        <dl>
-          <dt>문제</dt><dd>단일 선택 UI와 페이지별 상태 관리 로직이 화면마다 따로 존재</dd>
-          <dt>해결</dt><dd>다중 선택 공통 컴포넌트 + 공통 Hook으로 정책 통합</dd>
-          <dt>효과</dt><dd>한 곳만 고치면 전 화면에 반영되는 구조</dd>
-        </dl>
-      </div>
-      <div class="ab-case">
+        <span class="ab-when">2018 – 2020 · 시공관리</span>
         <h3>대리점 메인 화면 쿼리 튜닝</h3>
         <dl>
           <dt>문제</dt><dd>전국 50곳 이상의 인테리어 대리점이 보는 메인 화면이 그달 지급 내역과 현재 인력(조공·기술자 수) 현황을 한 번에 보여 주느라 4초 이상 걸림</dd>
@@ -120,6 +99,7 @@
         </dl>
       </div>
       <div class="ab-case">
+        <span class="ab-when">2021 – 2022 · 화장품 자사몰</span>
         <h3>외부 CRM 중복 호출 버그</h3>
         <dl>
           <dt>문제</dt><dd>마이페이지 진입 시 세일즈포스를 호출하는 레거시 코드가, 사용자가 로그인한 횟수만큼 요청을 반복해서 보냄</dd>
@@ -128,6 +108,7 @@
         </dl>
       </div>
       <div class="ab-case">
+        <span class="ab-when">2021 – 2022 · 화장품 자사몰</span>
         <h3>메인 매대 무한 스크롤</h3>
         <dl>
           <dt>문제</dt><dd>세일·이벤트 상품 매대 섹션을 메인 진입 때 한꺼번에 불러와 첫 화면이 느림</dd>
@@ -136,12 +117,39 @@
         </dl>
       </div>
       <div class="ab-case">
-        <h3>설치 문의 티켓 자동 발행</h3>
+        <span class="ab-when">2025 – 2026 · PMS</span>
+        <h3>WBS 계층 정렬</h3>
         <dl>
-          <dt>문제</dt><dd>메일로 들어온 설치 문의를 담당자가 직접 읽고 Jira 티켓을 발행, 처리 기한도 영업일을 세어 직접 입력</dd>
-          <dt>해결</dt><dd>크론으로 메일함을 주기적으로 읽어 접수 메일을 판별하고, 영업일 기준 기한을 계산해 티켓 자동 발행</dd>
-          <dt>기술</dt><dd>Java · JSP · crontab · Jira</dd>
-          <dt>효과</dt><dd>담당자는 접수 정리 대신 본업에 집중, 기한은 같은 규칙으로 일정하게</dd>
+          <dt>문제</dt><dd>1, 1.1, 1.10, 1.2 순으로 정렬되어 업무 순서와 어긋남</dd>
+          <dt>해결</dt><dd>0001.0001 형태의 정렬 전용 키 컬럼을 두고 조회 시 그대로 사용</dd>
+          <dt>효과</dt><dd>계층 깊이와 상관없이 ORDER BY 한 번으로 정확한 순서</dd>
+        </dl>
+      </div>
+      <div class="ab-case">
+        <span class="ab-when">2025 – 2026 · PMS</span>
+        <h3>JOIN · COUNT 쿼리 개선</h3>
+        <dl>
+          <dt>문제</dt><dd>목록 화면 하나에 다중 JOIN과 건수 집계가 겹쳐 응답 지연</dd>
+          <dt>해결</dt><dd>실행계획으로 원인 확인 → 집계 분리, 조건 순서에 맞춘 인덱스</dd>
+          <dt>효과</dt><dd>같은 원리를 <a th:href="@{/labs/index-misuse}">Lab 3</a>에서 6가지 케이스로 실측</dd>
+        </dl>
+      </div>
+      <div class="ab-case">
+        <span class="ab-when">2025 – 2026 · PMS</span>
+        <h3>API 분리와 하위 호환</h3>
+        <dl>
+          <dt>문제</dt><dd>기존 화면이 쓰는 API에 신규 요구가 계속 덧붙여짐</dd>
+          <dt>해결</dt><dd>신규 API를 분리하고 기존 API는 계약 그대로 유지</dd>
+          <dt>효과</dt><dd>기존 화면은 그대로 동작하고, 신규 기능은 독립적으로 배포</dd>
+        </dl>
+      </div>
+      <div class="ab-case">
+        <span class="ab-when">2025 – 2026 · PMS</span>
+        <h3>공통 컴포넌트 표준화</h3>
+        <dl>
+          <dt>문제</dt><dd>단일 선택 UI와 페이지별 상태 관리 로직이 화면마다 따로 존재</dd>
+          <dt>해결</dt><dd>다중 선택 공통 컴포넌트 + 공통 Hook으로 정책 통합</dd>
+          <dt>효과</dt><dd>한 곳만 고치면 전 화면에 반영되는 구조</dd>
         </dl>
       </div>
     </div>
