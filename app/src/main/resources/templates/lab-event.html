@@ -45,6 +45,40 @@
   </section>
 
   <section>
+    <h2>초당 몇 건까지 버티나</h2>
+    <p>주문 요청을 초당 100건부터 12,000건까지 단계별로 올려 가며, 처리 속도와 재고 정확성이 어디까지 유지되는지 실측했습니다.</p>
+    <div class="pg-heads">
+      <div class="pg-head before">
+        <small>Before · DB 트랜잭션 안에서 결제까지 처리</small>
+        <b>초당 약 70건</b>
+        <span>그 이상은 응답 9~18초 후 사실상 정지 · 재고 차감 누락 4,338건</span>
+      </div>
+      <div class="pg-head active">
+        <small>After · 주문 확정 처리량</small>
+        <b>초당 약 300건</b>
+        <span>재고 10,000개를 정확히 10,000건으로 소진 · 차감 누락 0건</span>
+      </div>
+      <div class="pg-head active">
+        <small>After · 몰리는 요청 처리량</small>
+        <b>초당 4,000건</b>
+        <span>요청을 하나도 놓치지 않음 · 응답 p95 81ms · 오류 0건</span>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table class="pg-table">
+        <thead><tr><th>측정</th><th>Before</th><th>After</th></tr></thead>
+        <tbody>
+          <tr><td>재고 100개 · 초당 100건 주문 (판매 중 응답 p95)</td><td class="bad">8.4초 · 1,000건 판매 (초과 900건)</td><td class="good">0.2초 · 정확히 100건 판매</td></tr>
+          <tr><td>재고 10,000개 · 주문 확정 처리량</td><td class="bad">초당 약 70건 · DB 주문 4,819건, 재고는 481개만 줄어듦</td><td class="good">초당 약 300건 · 주문 10,000건, 재고 0</td></tr>
+          <tr><td>초당 4,000건 요청 (품절 후)</td><td>초당 3,816건 처리 · p95 860ms</td><td class="good">4,000건 모두 처리 · p95 81ms</td></tr>
+          <tr><td>초당 8,000~12,000건 요청</td><td>–</td><td>초당 약 7,000건에서 포화 · 오류 0건</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note">부하 생성기(k6)도 같은 4코어 서버에서 실행했습니다. 다음 개선 대상은 After의 주문 확정 단계(초당 약 300건)입니다. 측정: <a href="https://github.com/tjdxosla911/bottleneck-lab/blob/main/bench/run-event-ramp.sh" target="_blank" rel="noopener">bench/run-event-ramp.sh</a></p>
+  </section>
+
+  <section>
     <h2>결과 (k6 실측)</h2>
         <div class="monitor">
       <div class="mon-top">

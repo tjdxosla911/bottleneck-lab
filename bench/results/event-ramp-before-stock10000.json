@@ -1,0 +1,61 @@
+{
+  "lab": "event-ramp",
+  "variant": "before",
+  "stageSec": 15,
+  "at": "2026-12-23T05:29:19.616Z",
+  "stages": [
+    {
+      "targetRps": 100,
+      "sent": 1133,
+      "achievedRps": 76,
+      "dropped": 352,
+      "ordered": 1133,
+      "soldOut": 0,
+      "errors": 0,
+      "p50Ms": 5064,
+      "p95Ms": 9111,
+      "p99Ms": 9513
+    },
+    {
+      "targetRps": 250,
+      "sent": 870,
+      "achievedRps": 58,
+      "dropped": 1566,
+      "ordered": 870,
+      "soldOut": 0,
+      "errors": 0,
+      "p50Ms": 12996,
+      "p95Ms": 18426,
+      "p99Ms": 18815
+    },
+    {
+      "targetRps": 500,
+      "sent": 31,
+      "achievedRps": 2,
+      "dropped": 4211,
+      "ordered": 31,
+      "soldOut": 0,
+      "errors": 0,
+      "p50Ms": 211,
+      "p95Ms": 217,
+      "p99Ms": 254
+    },
+    {
+      "targetRps": 1000,
+      "sent": 57,
+      "achievedRps": 4,
+      "dropped": 9312,
+      "ordered": 57,
+      "soldOut": 0,
+      "errors": 0,
+      "p50Ms": 213,
+      "p95Ms": 789,
+      "p99Ms": 1458
+    }
+  ],
+  "stock": 10000,
+  "ordersInDb": 4819,
+  "oversold": 0,
+  "dbStockAfter": 9519,
+  "host": "4 cores, k6 on the same machine"
+}

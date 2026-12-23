@@ -29,8 +29,7 @@
       <span class="tag live">● 실측 완료</span>
       <h3>Lab 1. 이벤트 오픈 = 서버 다운</h3>
       <p>커머스 한정 이벤트가 열리는 순간 주문이 몰리며 사이트 전체가 멈추고, 재고보다 많이 팔리던 문제.</p>
-      <div class="metric" th:if="${event.before != null and event.after != null}">동시 1,000명 · 초과판매
-        <span class="bad" th:text="${event.before.oversold} + '건'"></span> → <span class="good" th:text="${event.after.oversold} + '건'"></span></div>
+      <div class="metric">초당 주문 처리 <span class="bad">70건</span> → <span class="good">300건</span> · 초과판매 <span class="bad">900</span> → <span class="good">0</span></div>
     </a>
     <a class="card" th:href="@{/labs/excel-rush}">
       <span class="tag live">● 실측 완료</span>
