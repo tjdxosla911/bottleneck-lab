@@ -19,6 +19,7 @@
           <a role="menuitem" th:href="@{/labs/excel-rush}"><i>2</i><span><b>출근 시간 엑셀 다운로드 몰림</b><small>대용량 스트리밍 · 동시 실행 제한</small></span></a>
           <a role="menuitem" th:href="@{/labs/index-misuse}"><i>3</i><span><b>인덱스가 있는데 느린 쿼리</b><small>실행계획으로 본 6가지 실수</small></span></a>
           <a role="menuitem" th:href="@{/labs/progress}"><i>4</i><span><b>업무 진척률 재계산</b><small>10만 작업 · 저장 즉시 반영</small></span></a>
+          <a role="menuitem" th:href="@{/labs/dealer-dashboard}"><i>5</i><span><b>대리점 메인 화면이 느린 이유</b><small>집계 분리 · 조인 · 서브쿼리 구조</small></span></a>
         </div>
       </div>
       <a th:href="@{/pms}">PMS 데모</a>
@@ -30,7 +31,7 @@
 </header>
 <footer th:fragment="footer">
   <div class="wrap">
-    Sungtae · Java/Spring 9년차 · 모든 수치는 이 서버에서 직접 실측한 값입니다.
+    Sungtae · Java/Spring 백엔드 · 모든 수치는 이 서버에서 직접 실측한 값입니다.
     · <a href="https://github.com/tjdxosla911/bottleneck-lab" target="_blank" rel="noopener">소스 코드</a>
   </div>
   <script th:src="@{/js/popup.js}"></script>

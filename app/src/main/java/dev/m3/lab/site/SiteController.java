@@ -1,5 +1,6 @@
 package dev.m3.lab.site;
 
+
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;

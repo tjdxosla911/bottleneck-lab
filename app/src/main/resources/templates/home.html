@@ -49,6 +49,12 @@
       <p>상태 이름·빈 값·가중치가 코드에 고정된 진척률 계산을 정책 데이터로 바꾸고, 저장한 값이 상위에 바로 반영되도록 상위만 재계산.</p>
       <div class="metric">상위 진척률 반영 <span class="bad">다음 배치</span> → <span class="good">저장 즉시</span></div>
     </a>
+    <a class="card" th:href="@{/labs/dealer-dashboard}">
+      <span class="tag live">● 실측 완료</span>
+      <h3>Lab 5. 대리점 메인 화면이 느린 이유</h3>
+      <p>대리점별 지급·인력 현황을 숫자마다 서브쿼리로 구하던 화면을, 집계를 분리하고 조인으로 바꿔 같은 결과를 빠르게.</p>
+      <div class="metric">대리점 100곳 메인 화면 <span class="bad">3.3초</span> → <span class="good">0.09초</span></div>
+    </a>
   </div>
 </main>
 <footer th:replace="~{layout :: footer}"></footer>

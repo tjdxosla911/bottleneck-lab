@@ -282,3 +282,12 @@ header.top .dd-menu b { display:block; font-size:15px; } header.top .dd-menu sma
 .pm-tr td { white-space:normal !important; text-align:left !important; font-size:12.5px; }
 .ab-org{margin:0 0 6px !important;font-size:13px !important;color:var(--muted) !important}
 .pm-rules td{white-space:normal;text-align:left;vertical-align:top;font-size:14px;line-height:1.6} .pm-rules th{text-align:left} .pm-rules td:first-child{width:110px;white-space:nowrap} .pm-rules td:last-child{width:300px;color:var(--muted)}
+.dl-run{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:6px 0 12px}
+.dl-run .btn:disabled{opacity:.5;cursor:wait}
+.dl-status{font-size:14px;font-weight:600;color:var(--muted);padding:6px 12px;border-radius:8px;background:#f3f4f6}
+.dl-status.run{color:#92400e;background:#fef3c7}.dl-status.bad{color:#991b1b;background:#fee2e2}.dl-status.good{color:#065f46;background:#dcfce7}.dl-status.no{color:#991b1b;background:#fef2f2}
+.dl-empty{text-align:center !important;color:var(--muted)}
+.dl-why{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.dl-why > div{border-radius:16px;padding:18px 20px}.dl-why-b{background:#fef2f2;border:1px solid #fecaca}.dl-why-a{background:#ecfdf5;border:1px solid #a7f3d0}
+.dl-why h3{margin:0 0 8px}.dl-why p{margin:6px 0;font-size:15px}
+.dl-formula{font-weight:700;background:#fff;border-radius:8px;padding:8px 12px}

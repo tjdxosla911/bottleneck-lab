@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head('Lab 5. 대리점 메인 화면이 4초 걸리던 이유 — Bottleneck Lab')}"></head>
+<body>
+<header th:replace="~{layout :: header}"></header>
+<main class="wrap">
+  <div class="hero">
+    <div class="eyebrow">Lab 5 · 집계 쿼리 구조</div>
+    <h1>대리점 메인 화면이<br>4초 걸리던 이유</h1>
+    <p>시공관리 시스템을 운영할 때 실제로 고친 문제를 재현했습니다. 전국 인테리어 대리점이 로그인하면 처음 보는 화면에
+       이번 달 지급 내역, 기술자·조공 인원, 오늘 현장 투입 인원, 이번 달 시공 건수가 대리점별로 한 줄씩 나옵니다.
+       현업에서는 4초 이상 걸리던 화면을 1초 미만으로 줄였고, 여기서는 같은 구조를 대리점 100곳 데이터로 다시 만들어 인덱스·조건은 그대로 둔 채 <b>SQL 모양</b>만 바꿨습니다.</p>
+  </div>
+
+  <div class="pg-heads" th:if="${main != null}">
+    <div class="pg-head before"><small>Before · 대리점 100곳</small>
+      <b th:text="${#numbers.formatDecimal(main.beforeMs / 1000.0, 1, 2)} + '초'"></b>
+      <span>숫자 하나마다 서브쿼리, 대리점마다 반복</span></div>
+    <div class="pg-head active"><small>After · 같은 결과</small>
+      <b th:text="${#numbers.formatDecimal(main.afterMs, 1, 0)} + 'ms'"></b>
+      <span th:text="'약 ' + ${#numbers.formatDecimal(main.beforeMs / main.afterMs, 1, 0)} + '배 빠름 · 결과 행 ' + (${main.sameRows} ? '완전히 동일' : '불일치!')"></span></div>
+    <div class="pg-head"><small>읽은 데이터 블록</small>
+      <b th:text="${#numbers.formatInteger(main.beforeBlocks, 1, 'COMMA')} + ' → ' + ${#numbers.formatInteger(main.afterBlocks, 1, 'COMMA')}"></b>
+      <span>EXPLAIN (ANALYZE, BUFFERS) 기준</span></div>
+  </div>
+
+  <section>
+    <h2>직접 실행해 보기</h2>
+    <p>버튼을 누르면 이 서버의 PostgreSQL에서 대리점 100곳 데이터(시공 투입 약 500만 건, 지급 약 170만 건)로 실제로 실행합니다.
+       시간은 서버에서 쿼리만 잰 값입니다.</p>
+    <div class="dl-run">
+      <button type="button" class="btn" data-variant="before">Before 실행</button>
+      <button type="button" class="btn primary" data-variant="after">After 실행</button>
+      <span id="dl-status" class="dl-status">아직 실행하지 않았습니다</span>
+    </div>
+    <div class="table-wrap">
+      <table class="dl-table">
+        <thead><tr><th>대리점</th><th>지역</th><th>이번 달 지급 완료</th><th>지급 대기</th><th>기술자</th><th>조공</th><th>오늘 투입</th><th>이번 달 시공</th></tr></thead>
+        <tbody id="dl-rows"><tr><td colspan="8" class="dl-empty">실행하면 처음 10곳이 여기에 나옵니다</td></tr></tbody>
+      </table>
+    </div>
+    <p class="note">공용 서버라 Before는 한 번에 한 명만 실행됩니다. 다른 방문자가 실행 중이면 잠시 후 다시 눌러 주세요.</p>
+  </section>
+
+  <section>
+    <h2>왜 느렸나</h2>
+    <div class="dl-why">
+      <div class="dl-why-b">
+        <h3 class="bad">Before: 숫자 하나 = 서브쿼리 하나</h3>
+        <p>대리점 한 줄을 만들 때마다 지급 완료 금액, 지급 건수, 대기 금액을 각각 서브쿼리로 구합니다.
+           지급 테이블에는 대리점 컬럼이 없어 시공 건을 거쳐야 하므로, 서브쿼리마다 <b>이번 달 전체 대리점의 지급을 다시 읽고</b> 그중 내 대리점 것만 남깁니다.</p>
+        <p class="dl-formula">읽는 양 ≈ 대리점 수 × 서브쿼리 3개 × 이번 달 전체 지급</p>
+        <p>대리점이 늘면 바깥 행도 늘고 이번 달 지급도 같이 늘어나서, 느려지는 속도가 대리점 수보다 빠릅니다.</p>
+      </div>
+      <div class="dl-why-a">
+        <h3 class="good">After: 테이블마다 한 번만 집계</h3>
+        <p><b>집계 분리:</b> 이번 달 지급을 딱 한 번 읽어 대리점별로 GROUP BY 하고, 완료·대기 금액과 건수를 FILTER로 한 번에 구합니다.
+           인원, 오늘 투입, 시공 건수도 각각 한 번씩만 집계합니다.</p>
+        <p><b>조인:</b> 대리점 목록에 이 작은 집계 결과들을 LEFT JOIN으로 붙입니다.</p>
+        <p class="dl-formula">읽는 양 ≈ 이번 달 전체 지급 한 번 (대리점 수와 무관)</p>
+      </div>
+    </div>
+    <p class="note">양쪽 모두 인덱스는 같고, 월 조건도 모두 범위 조건(인덱스를 쓸 수 있는 형태)입니다. 컬럼을 함수로 감싸는 실수까지 겹치면 Before는 몇 분이 걸립니다(그 문제는 <a th:href="@{/labs/index-misuse}">Lab 3</a>에서 따로 다룹니다).</p>
+  </section>
+
+  <section th:if="${run['scale'] != null}">
+    <h2>대리점이 늘어나면</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>대리점</th><th>시공 투입</th><th>이번 달 지급</th><th>Before</th><th>After</th><th>차이</th><th>읽은 블록 Before → After</th><th>결과</th></tr></thead>
+        <tbody>
+          <th:block th:each="d : ${ {50, 100, 200} }" th:with="s=${scale['' + d]}"><tr th:if="${s != null}">
+            <td th:text="${s.dealers} + '곳'"></td>
+            <td th:text="${#numbers.formatInteger(s.assignments, 1, 'COMMA')}"></td>
+            <td th:text="${#numbers.formatInteger(s.paymentsThisMonth, 1, 'COMMA')}"></td>
+            <td class="bad" th:text="${#numbers.formatDecimal(s.beforeMs / 1000.0, 1, 2)} + '초'"></td>
+            <td class="good" th:text="${#numbers.formatDecimal(s.afterMs, 1, 0)} + 'ms'"></td>
+            <td th:text="${#numbers.formatDecimal(s.beforeMs / s.afterMs, 1, 0)} + '배'"></td>
+            <td th:text="${#numbers.formatInteger(s.beforeBlocks, 1, 'COMMA')} + ' → ' + ${#numbers.formatInteger(s.afterBlocks, 1, 'COMMA')}"></td>
+            <td th:text="${s.sameRows} ? '동일' : '불일치'"></td>
+          </tr></th:block>
+        </tbody>
+      </table>
+    </div>
+    <p class="note">대리점 수마다 데이터를 새로 만들고, 1회 예열 뒤 3회 실행한 중앙값입니다. 대리점마다 기술자 12명·조공 18명, 하루 3건씩 5년치 시공 이력.</p>
+  </section>
+
+  <section th:if="${run['rush'] != null}">
+    <h2>아침에 대리점들이 한꺼번에 열면</h2>
+    <p>대리점 100곳 데이터에서 N곳이 같은 순간에 메인 화면을 여는 상황입니다. 서버는 CPU 4코어, DB 연결 10개입니다.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>동시에 여는 대리점</th><th>Before 중간값</th><th>Before 가장 늦은 사람</th><th>After 중간값</th><th>After 가장 늦은 사람</th></tr></thead>
+        <tbody>
+          <th:block th:each="u : ${ {1, 5, 10, 20, 50, 100} }"
+              th:with="b=${rush['before-' + u]}, a=${rush['after-' + u]}"><tr th:if="${b != null or a != null}">
+            <td th:text="${u} + '곳'"></td>
+            <td class="bad" th:text="${b != null} ? ${#numbers.formatDecimal(b.p50Ms / 1000.0, 1, 1)} + '초' : '–'"></td>
+            <td class="bad" th:text="${b != null} ? ${#numbers.formatDecimal(b.maxMs / 1000.0, 1, 1)} + '초' + (${b.errors > 0} ? ' (실패 ' + ${b.errors} + ')' : '') : '–'"></td>
+            <td class="good" th:text="${a != null} ? (${a.p50Ms >= 1000} ? ${#numbers.formatDecimal(a.p50Ms / 1000.0, 1, 1)} + '초' : ${#numbers.formatDecimal(a.p50Ms, 1, 0)} + 'ms') : '–'"></td>
+            <td class="good" th:text="${a != null} ? (${a.maxMs >= 1000} ? ${#numbers.formatDecimal(a.maxMs / 1000.0, 1, 1)} + '초' : ${#numbers.formatDecimal(a.maxMs, 1, 0)} + 'ms') + (${a.errors > 0} ? ' (실패 ' + ${a.errors} + ')' : '') : '–'"></td>
+          </tr></th:block>
+        </tbody>
+      </table>
+    </div>
+    <p class="note">Before는 50곳이 동시에 열면 DB 연결 10개가 4초짜리 쿼리로 꽉 차서, 연결을 30초 기다리다 포기한 요청이 실패로 남습니다.
+       After도 동시 요청이 많아지면 CPU를 나눠 쓰느라 느려지지만, 100곳이 한꺼번에 열어도 실패 없이 5초 안에 모두 응답합니다.
+       <span th:text="'응답 시간은 요청부터 응답까지(네트워크 포함). 측정 시각: ' + ${run['at']}"></span></p>
+  </section>
+
+  <section>
+    <h2>SQL 비교</h2>
+    <div class="sql">
+      <div class="b"><b class="bad">Before</b><code th:text="${sqlBefore}"></code></div>
+      <div class="a"><b class="good">After</b><code th:text="${sqlAfter}"></code></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>코드</h2>
+    <ul>
+      <li><a href="https://github.com/tjdxosla911/bottleneck-lab/blob/main/app/src/main/java/dev/m3/lab/dealer/domain/DashboardVariant.java" target="_blank" rel="noopener">DashboardVariant.java</a> — Before / After SQL (화면에서 실행하는 그 SQL)</li>
+      <li><a href="https://github.com/tjdxosla911/bottleneck-lab/blob/main/app/src/main/java/dev/m3/lab/dealer/application/service/DealerDashboardService.java" target="_blank" rel="noopener">DealerDashboardService.java</a> — 서버 측 시간 측정, 공개 데모 동시 실행 제한</li>
+      <li><a href="https://github.com/tjdxosla911/bottleneck-lab/blob/main/app/src/main/resources/db/migration/V13__dealer_schema.sql" target="_blank" rel="noopener">V13__dealer_schema.sql</a> — 테이블과 인덱스 (양쪽 동일)</li>
+      <li><a href="https://github.com/tjdxosla911/bottleneck-lab/blob/main/bench/seed-dealer.sql" target="_blank" rel="noopener">seed-dealer.sql</a> · <a href="https://github.com/tjdxosla911/bottleneck-lab/blob/main/bench/run-dealer.py" target="_blank" rel="noopener">run-dealer.py</a> — 데이터 생성과 측정</li>
+    </ul>
+  </section>
+</main>
+<footer th:replace="~{layout :: footer}"></footer>
+<script th:src="@{/js/dealer-demo.js}"></script>
+</body>
+</html>
