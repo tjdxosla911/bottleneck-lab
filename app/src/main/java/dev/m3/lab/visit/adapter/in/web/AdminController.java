@@ -73,6 +73,28 @@ class AdminController {
         return "redirect:/admin/login";
     }
 
+    @GetMapping("/admin/password")
+    String passwordForm(HttpServletRequest req) {
+        return signedIn(req.getSession(false)) ? "admin-password" : "redirect:/admin/login";
+    }
+
+    @PostMapping("/admin/password")
+    String changePassword(@RequestParam String current, @RequestParam String next, @RequestParam String confirm,
+                          HttpServletRequest req, Model model) {
+        if (!signedIn(req.getSession(false))) return "redirect:/admin/login";
+        String problem = login.changePassword(clientIp(req), current, next, confirm);
+        if (problem != null) {
+            model.addAttribute("error", problem);
+            return "admin-password";
+        }
+        req.getSession(false).invalidate();
+        HttpSession session = req.getSession(true);
+        session.setAttribute(SESSION_KEY, Boolean.TRUE);
+        session.setMaxInactiveInterval(60 * 60 * 8);
+        model.addAttribute("done", true);
+        return "admin-password";
+    }
+
     @GetMapping("/admin/visits")
     String visits(@RequestParam(defaultValue = "7") int days, @RequestParam(defaultValue = "false") boolean bots,
                   HttpServletRequest req, Model model) {

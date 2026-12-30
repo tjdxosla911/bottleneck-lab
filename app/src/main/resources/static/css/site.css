@@ -330,3 +330,6 @@ header.top .dd-menu b { display:block; font-size:15px; } header.top .dd-menu sma
 .adm-empty{color:#9ca3af;text-align:center}
 .adm-note{color:#6b7280;font-size:13px}
 .adm-try{display:grid;grid-template-columns:280px 1fr;gap:20px;align-items:start}
+.adm-ok{color:#065f46;background:#dcfce7;border-radius:8px;padding:10px 12px;font-size:14px}
+.adm-back{margin:16px 0 0;font-size:14px}
+.adm-top .btn{text-decoration:none}

@@ -14,6 +14,7 @@
        th:classappend="${d == r.days} ? 'on'" th:text="${d == 1} ? '오늘' : ${d} + '일'"></a>
     <a th:href="@{/admin/visits(days=${r.days}, bots=${!r.bots})}" th:classappend="${r.bots} ? 'on'">봇 포함</a>
   </nav>
+  <a class="btn" th:href="@{/admin/password}">비밀번호 변경</a>
   <form method="post" th:action="@{/admin/logout}"><button type="submit" class="btn">로그아웃</button></form>
 </header>
 <main class="adm-wrap">
