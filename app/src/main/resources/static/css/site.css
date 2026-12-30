@@ -357,3 +357,30 @@ header.top nav a.nav-cv:hover{background:#1d4ed8;color:#fff}
 .rpm-tip{position:fixed;pointer-events:none;background:#fff;border:1px solid #e5e7eb;border-radius:8px;padding:8px 10px;font-size:12px;color:#191919;box-shadow:0 4px 14px rgba(0,0,0,.08);z-index:10;white-space:nowrap}
 .rpm-tip b{display:block;margin-bottom:4px}.rpm-tip i{display:inline-block;width:10px;height:3px;border-radius:2px;vertical-align:middle;margin-right:5px}
 .rpm-table summary{cursor:pointer;color:#2563eb;font-size:13px;margin-top:10px}
+.adm-sections{display:flex;gap:6px;flex:1}
+.adm-sections a{padding:6px 12px;border-radius:8px;color:#374151;text-decoration:none;font-size:14px}
+.adm-sections a.on{background:#111827;color:#fff}
+.adm-period{display:flex;gap:6px;margin-bottom:14px}
+.adm-period a{padding:6px 12px;border-radius:8px;color:#374151;text-decoration:none;font-size:14px;background:#fff;border:1px solid #e5e7eb}
+.adm-period a.on{background:#2563eb;color:#fff;border-color:#2563eb}
+.adm-issue{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.adm-issue input{font:inherit;padding:8px 10px;border:1px solid #d1d5db;border-radius:8px}
+.adm-issue input[name=label]{min-width:280px}.adm-issue input[type=number]{width:72px}
+.adm-issued{border-color:#86efac;background:#f0fdf4}
+.adm-issued textarea{width:100%;font:inherit;font-size:14px;padding:10px;border:1px solid #d1d5db;border-radius:8px;resize:vertical}
+.adm-token{display:inline-block;margin-left:10px;font-size:15px;background:#fff;padding:6px 10px;border-radius:6px;border:1px solid #d1d5db}
+.adm-box tr.done td{color:#9ca3af}
+.adm-actions{display:flex;gap:6px}.adm-actions form{margin:0}.adm-actions .btn,.adm-box td .btn{padding:5px 10px;font-size:13px;margin:0}
+
+/* live demo access */
+.live-access{display:grid;grid-template-columns:1fr 1.4fr;gap:16px;margin:8px 0 28px}
+.live-box{border:1px solid var(--line);border-radius:16px;padding:18px 20px;background:#fff}
+.live-box h2{font-size:18px;margin:0 0 8px}.live-box p{font-size:15px;margin:6px 0}
+.live-box input{font:inherit;font-size:15px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;width:100%;box-sizing:border-box}
+.live-form{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.live-form .btn{margin:0;justify-self:start}
+.live-hp{position:absolute !important;left:-9999px !important;width:1px !important;height:1px !important}
+.live-ok{color:#065f46;background:#dcfce7;border-radius:8px;padding:10px 12px}
+.live-err{color:#991b1b;background:#fef2f2;border-radius:8px;padding:10px 12px}
+.live-fine{color:var(--muted);font-size:13px !important}
+.mon-live{margin-top:8px;font-size:14px;color:#1e3a8a;background:#eff6ff;border-radius:8px;padding:8px 12px}

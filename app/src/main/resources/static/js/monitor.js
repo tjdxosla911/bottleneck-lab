@@ -225,7 +225,11 @@
       try {
         res = await fetch(cfg.liveUrl + '/' + variant, { method: 'POST', headers: { 'X-Lab-Token': token } });
       } catch (e) { msgEl.textContent = '연결 실패'; state.done = true; buttons.forEach(b => (b.disabled = false)); return; }
-      if (res.status === 403) { msgEl.textContent = '토큰이 맞지 않습니다.'; state.done = true; buttons.forEach(b => (b.disabled = false)); return; }
+      if (!res.ok) {
+        let m = res.status === 403 ? '토큰이 맞지 않습니다.' : '실행하지 못했습니다.';
+        try { m = (await res.json()).message || m; } catch (e) { /* keep the default */ }
+        msgEl.textContent = m; state.done = true; buttons.forEach(b => (b.disabled = false)); return;
+      }
       const reader = res.body.getReader(), dec = new TextDecoder();
       let buf = '';
       for (;;) {

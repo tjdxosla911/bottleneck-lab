@@ -7,17 +7,13 @@
   <link rel="stylesheet" th:href="@{/css/site.css}">
 </head>
 <body class="adm">
-<header class="adm-top">
-  <b>Bottleneck Lab · 방문 기록</b>
-  <nav>
+<header th:replace="~{admin-common :: top('visits')}"></header>
+<main class="adm-wrap">
+  <nav class="adm-period">
     <a th:each="d : ${ {1, 7, 30, 90} }" th:href="@{/admin/visits(days=${d}, bots=${r.bots}, h=${t.hours})}"
        th:classappend="${d == r.days} ? 'on'" th:text="${d == 1} ? '오늘' : ${d} + '일'"></a>
     <a th:href="@{/admin/visits(days=${r.days}, bots=${!r.bots}, h=${t.hours})}" th:classappend="${r.bots} ? 'on'">봇 포함</a>
   </nav>
-  <a class="btn" th:href="@{/admin/password}">비밀번호 변경</a>
-  <form method="post" th:action="@{/admin/logout}"><button type="submit" class="btn">로그아웃</button></form>
-</header>
-<main class="adm-wrap">
   <div class="adm-stats">
     <div><small>페이지 조회</small><b th:text="${#numbers.formatInteger(r.pageViews, 1, 'COMMA')}"></b></div>
     <div><small>방문자 (IP 기준)</small><b th:text="${#numbers.formatInteger(r.visitors, 1, 'COMMA')}"></b></div>

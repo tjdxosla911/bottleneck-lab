@@ -1,5 +1,6 @@
 package dev.m3.lab.visit.adapter.in.web;
 
+import dev.m3.lab.global.web.AdminSession;
 import dev.m3.lab.visit.application.port.in.CountTrafficUseCase;
 import dev.m3.lab.visit.application.port.in.RecordVisitUseCase;
 import dev.m3.lab.visit.domain.Visit;
@@ -7,7 +8,6 @@ import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
-import jakarta.servlet.http.HttpSession;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 import org.springframework.web.servlet.FlashMap;
@@ -26,6 +26,8 @@ import java.util.regex.Pattern;
  */
 @Component
 class VisitRecordingFilter extends OncePerRequestFilter {
+
+    private static final Pattern LIVE_RUN = Pattern.compile("^/live/(event-open|excel-rush)/(before|after)$");
 
     private static final Pattern PMS_MOVE = Pattern.compile("^/pms/items/(\\d+)/moves$");
 
@@ -49,8 +51,7 @@ class VisitRecordingFilter extends OncePerRequestFilter {
         String path = req.getRequestURI();
         long millis = (System.nanoTime() - t0) / 1_000_000;
         if (!path.startsWith("/admin")) traffic.count(isPage(req, res, path), res.getStatus(), millis);
-        HttpSession session = req.getSession(false);
-        if (session != null && session.getAttribute(AdminController.SESSION_KEY) != null) return;
+        if (AdminSession.signedIn(req)) return;
         Instant now = Instant.now();
         Tried tried = tried(req, res, path, (System.nanoTime() - t0) / 1e9);
         if (tried != null) {
@@ -83,6 +84,16 @@ class VisitRecordingFilter extends OncePerRequestFilter {
                 default -> "HTTP " + res.getStatus();
             };
             return new Tried("Lab 5 · " + variant + " 실행", "대리점 " + req.getParameter("dealer") + " · " + result);
+        }
+        Matcher live = LIVE_RUN.matcher(path);
+        if ("POST".equals(req.getMethod()) && live.matches()) {
+            String lab = live.group(1).equals("event-open") ? "Lab 1" : "Lab 2";
+            String variant = live.group(2).equals("after") ? "After" : "Before";
+            return new Tried("라이브 시연 · " + lab + " " + variant,
+                    res.getStatus() == 200 ? "시작" : res.getStatus() == 403 ? "토큰 거부" : "HTTP " + res.getStatus());
+        }
+        if ("POST".equals(req.getMethod()) && "/live/request".equals(path)) {
+            return new Tried("시연 토큰 요청", "보냄");
         }
         Matcher m = PMS_MOVE.matcher(path);
         if ("POST".equals(req.getMethod()) && m.matches()) {

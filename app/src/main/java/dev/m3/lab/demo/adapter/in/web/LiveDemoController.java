@@ -1,10 +1,12 @@
 package dev.m3.lab.demo.adapter.in.web;
 
+import dev.m3.lab.demo.application.port.in.DemoAccessUseCase;
+import dev.m3.lab.demo.application.port.in.DemoAccessUseCase.Grant;
+import dev.m3.lab.demo.domain.AccessDenied;
 import dev.m3.lab.demo.application.port.in.RunDemoUseCase;
 import dev.m3.lab.demo.application.port.in.RunDemoUseCase.DemoBusyException;
 import dev.m3.lab.demo.domain.DemoScenario;
 import dev.m3.lab.global.variant.Variant;
-import dev.m3.lab.global.web.AdminTokenGuard;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -15,28 +17,33 @@ import java.io.IOException;
 import java.util.Map;
 
 /**
- * Streams a live run as Server-Sent Events. Token-protected: a BEFORE run really takes the
- * demo server down. Called with fetch() (not EventSource) so the token can go in a header.
+ * Streams a live run as Server-Sent Events. Token-protected: a BEFORE run really takes the demo server down.
+ * The admin token always works; a token issued on /admin/demo works while it has runs left.
+ * Called with fetch() (not EventSource) so the token can go in a header.
  */
 @RestController
 @RequestMapping("/live")
 public class LiveDemoController {
 
     private final RunDemoUseCase demo;
-    private final AdminTokenGuard guard;
+    private final DemoAccessUseCase access;
 
-    public LiveDemoController(RunDemoUseCase demo, AdminTokenGuard guard) {
+    public LiveDemoController(RunDemoUseCase demo, DemoAccessUseCase access) {
         this.demo = demo;
-        this.guard = guard;
+        this.access = access;
     }
 
     @PostMapping(value = "/{scenario}/{variant}", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
-    public ResponseEntity<SseEmitter> run(@PathVariable String scenario, @PathVariable Variant variant,
-                                          @RequestHeader(value = "X-Lab-Token", required = false) String token) {
-        if (!guard.allows(token)) {
-            return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
-        }
+    public ResponseEntity<?> run(@PathVariable String scenario, @PathVariable Variant variant,
+                                 @RequestHeader(value = "X-Lab-Token", required = false) String token) {
         DemoScenario s = DemoScenario.from(scenario);
+        Grant grant;
+        try {
+            grant = access.consume(token);
+        } catch (AccessDenied e) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).contentType(MediaType.APPLICATION_JSON)
+                    .body(Map.of("message", e.getMessage()));
+        }
         SseEmitter emitter = new SseEmitter(180_000L);
         Thread.ofVirtual().start(() -> {
             try {
@@ -50,6 +57,7 @@ public class LiveDemoController {
                 emitter.send(SseEmitter.event().name("done").data(Map.of("ok", true), MediaType.APPLICATION_JSON));
                 emitter.complete();
             } catch (DemoBusyException e) {
+                access.refund(grant);
                 sendQuietly(emitter, "busy");
             } catch (Exception e) {
                 emitter.completeWithError(e);

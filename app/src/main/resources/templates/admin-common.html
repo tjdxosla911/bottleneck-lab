@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<body>
+<header class="adm-top" th:fragment="top(active)">
+  <b>Bottleneck Lab · 관리자</b>
+  <nav class="adm-sections">
+    <a th:href="@{/admin/visits}" th:classappend="${active == 'visits'} ? 'on'">방문 기록</a>
+    <a th:href="@{/admin/demo}" th:classappend="${active == 'demo'} ? 'on'">시연 토큰</a>
+  </nav>
+  <a class="btn" th:href="@{/admin/password}">비밀번호 변경</a>
+  <form method="post" th:action="@{/admin/logout}"><button type="submit" class="btn">로그아웃</button></form>
+</header>
+</body>
+</html>

@@ -1,5 +1,6 @@
 package dev.m3.lab.visit.adapter.in.web;
 
+import dev.m3.lab.global.web.AdminSession;
 import dev.m3.lab.visit.application.port.in.AdminLoginUseCase;
 import dev.m3.lab.visit.application.port.in.AdminLoginUseCase.Result;
 import dev.m3.lab.visit.application.port.in.TrafficQuery;
@@ -20,8 +21,6 @@ import java.util.function.Function;
 @Controller
 class AdminController {
 
-    static final String SESSION_KEY = "admin";
-
     private final AdminLoginUseCase login;
     private final VisitReportQuery report;
     private final TrafficQuery traffic;
@@ -30,15 +29,6 @@ class AdminController {
         this.login = login;
         this.report = report;
         this.traffic = traffic;
-    }
-
-    private static boolean signedIn(HttpSession session) {
-        return session != null && session.getAttribute(SESSION_KEY) != null;
-    }
-
-    private static String clientIp(HttpServletRequest req) {
-        String cf = req.getHeader("CF-Connecting-IP");
-        return cf != null ? cf : req.getRemoteAddr();
     }
 
     @GetMapping("/admin")
@@ -53,13 +43,9 @@ class AdminController {
 
     @PostMapping("/admin/login")
     String signIn(@RequestParam String password, HttpServletRequest req, Model model) {
-        Result r = login.login(clientIp(req), password);
+        Result r = login.login(AdminSession.clientIp(req), password);
         if (r == Result.OK) {
-            HttpSession old = req.getSession(false);
-            if (old != null) old.invalidate();
-            HttpSession session = req.getSession(true);
-            session.setAttribute(SESSION_KEY, Boolean.TRUE);
-            session.setMaxInactiveInterval(60 * 60 * 8);
+            AdminSession.signIn(req);
             return "redirect:/admin/visits";
         }
         model.addAttribute("error", switch (r) {
@@ -78,22 +64,19 @@ class AdminController {
 
     @GetMapping("/admin/password")
     String passwordForm(HttpServletRequest req) {
-        return signedIn(req.getSession(false)) ? "admin-password" : "redirect:/admin/login";
+        return AdminSession.signedIn(req) ? "admin-password" : "redirect:/admin/login";
     }
 
     @PostMapping("/admin/password")
     String changePassword(@RequestParam String current, @RequestParam String next, @RequestParam String confirm,
                           HttpServletRequest req, Model model) {
-        if (!signedIn(req.getSession(false))) return "redirect:/admin/login";
-        String problem = login.changePassword(clientIp(req), current, next, confirm);
+        if (!AdminSession.signedIn(req)) return "redirect:/admin/login";
+        String problem = login.changePassword(AdminSession.clientIp(req), current, next, confirm);
         if (problem != null) {
             model.addAttribute("error", problem);
             return "admin-password";
         }
-        req.getSession(false).invalidate();
-        HttpSession session = req.getSession(true);
-        session.setAttribute(SESSION_KEY, Boolean.TRUE);
-        session.setMaxInactiveInterval(60 * 60 * 8);
+        AdminSession.signIn(req);
         model.addAttribute("done", true);
         return "admin-password";
     }
@@ -101,7 +84,7 @@ class AdminController {
     @GetMapping("/admin/visits")
     String visits(@RequestParam(defaultValue = "7") int days, @RequestParam(defaultValue = "false") boolean bots,
                   @RequestParam(defaultValue = "1") int h, HttpServletRequest req, Model model) {
-        if (!signedIn(req.getSession(false))) return "redirect:/admin/login";
+        if (!AdminSession.signedIn(req)) return "redirect:/admin/login";
         model.addAttribute("r", report.report(days, bots));
         model.addAttribute("t", traffic.series(h));
         model.addAttribute("country", (Function<String, String>) Visit::countryName);

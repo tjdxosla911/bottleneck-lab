@@ -82,14 +82,15 @@
     <p>N명이 동시에 다운로드를 누르는 동안, 다른 사용자들이 초당 5회 일반 화면(조회 API)을 사용하는 시나리오입니다.</p>
         <div class="monitor">
       <div class="mon-top">
-        <button type="button" data-variant="before">▶ Before 실행</button>
-        <button type="button" data-variant="after">▶ After 실행</button>
+        <button type="button" data-variant="before">▶ Before 기록 재생</button>
+        <button type="button" data-variant="after">▶ After 기록 재생</button>
         <span class="mon-clock"></span>
         <span class="mon-lamp">● 대기</span>
       </div>
       <div class="mon-msg"></div>
       <div class="mon-grid"></div>
       <div class="mon-note">오전 9시, 20명이 동시에 엑셀 다운로드. k6 실측 시계열(1초 단위)을 약 6배속으로 재생합니다.</div>
+      <div class="mon-live">지금 보시는 그래프는 측정 기록 재생입니다. 20명 동시 다운로드를 이 서버에 직접 걸어 보려면 <a href="/live">라이브 시연 →</a></div>
       <script type="application/json">{"users":"20명","playSeconds":15,
         "runs":{"before":"/labs/series/excel-before-20.json","after":"/labs/series/excel-after-20.json"},
         "panels":[{"key":"heapMb","title":"JVM 힙 사용량","unit":"MB"},

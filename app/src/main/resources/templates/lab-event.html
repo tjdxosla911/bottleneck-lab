@@ -82,14 +82,15 @@
     <h2>결과 (k6 실측)</h2>
         <div class="monitor">
       <div class="mon-top">
-        <button type="button" data-variant="before">▶ Before 실행</button>
-        <button type="button" data-variant="after">▶ After 실행</button>
+        <button type="button" data-variant="before">▶ Before 기록 재생</button>
+        <button type="button" data-variant="after">▶ After 기록 재생</button>
         <span class="mon-clock"></span>
         <span class="mon-lamp">● 대기</span>
       </div>
       <div class="mon-msg"></div>
       <div class="mon-grid"></div>
       <div class="mon-note">이벤트 오픈 5초 시점에 1,000명 동시 주문. k6 실측 시계열(1초 단위)을 약 4배속으로 재생합니다.</div>
+      <div class="mon-live">지금 보시는 그래프는 측정 기록 재생입니다. 1,000명 동시 주문을 이 서버에 직접 걸어 보려면 <a href="/live">라이브 시연 →</a></div>
       <script type="application/json">{"users":"1,000명","playSeconds":15,
         "runs":{"before":"/labs/series/event-before-1000.json","after":"/labs/series/event-after-1000.json"},
         "panels":[{"key":"screenMs","title":"상품 페이지 응답시간","unit":"ms"},

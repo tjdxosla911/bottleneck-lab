@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>시연 토큰 · 관리자</title>
+  <link rel="stylesheet" th:href="@{/css/site.css}">
+</head>
+<body class="adm">
+<header th:replace="~{admin-common :: top('demo')}"></header>
+<main class="adm-wrap">
+  <section class="adm-box adm-issued" th:if="${issued != null}">
+    <h2>토큰을 발급했습니다 <small>이 화면을 벗어나면 다시 볼 수 없습니다</small></h2>
+    <textarea id="issued-msg" rows="6" readonly th:text="|안녕하세요, Bottleneck Lab의 Sungtae입니다. 라이브 시연 토큰을 보내 드립니다.
+주소: https://bn.bestrealinfo.com/live
+토큰: ${issued.token}
+사용 기한: ${time.format(issued.info.expiresAt)}까지 (한국 시간) · 실행 ${issued.info.maxRuns}회
+페이지의 '시연 토큰' 칸에 붙여 넣고 Before / After 라이브 버튼을 누르시면 됩니다.|"></textarea>
+    <button type="button" class="btn primary" data-copy="issued-msg">안내문 복사</button>
+    <code class="adm-token" th:text="${issued.token}"></code>
+  </section>
+  <p class="adm-error" th:if="${error}" th:text="${error}"></p>
+
+  <section class="adm-box">
+    <h2>새 토큰 발급</h2>
+    <form method="post" th:action="@{/admin/demo/issue}" class="adm-issue">
+      <input name="label" placeholder="받는 사람 (예: OO회사 홍길동)" required maxlength="100">
+      <label>유효 <input name="hours" type="number" value="24" min="1" max="720"> 시간</label>
+      <label>실행 <input name="runs" type="number" value="5" min="1" max="50"> 회</label>
+      <button type="submit" class="btn primary">발급</button>
+    </form>
+  </section>
+
+  <section class="adm-box">
+    <h2>시연 요청 <small>/live 에서 방문자가 남긴 요청</small></h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>받은 시각</th><th>이름</th><th>회사</th><th>연락처</th><th>목적</th><th>IP</th><th>상태</th><th></th></tr></thead>
+        <tbody>
+          <tr th:each="q : ${requests}" th:classappend="${q.status != 'NEW'} ? 'done'">
+            <td th:text="${time.format(q.createdAt)}"></td><td th:text="${q.name}"></td>
+            <td th:text="${q.org ?: '-'}"></td><td th:text="${q.contact}"></td>
+            <td th:text="${q.purpose ?: '-'}"></td><td th:text="${q.ip}"></td>
+            <td th:text="${q.status == 'NEW'} ? '새 요청' : (${q.status == 'ISSUED'} ? '발급함' : '닫음')"></td>
+            <td class="adm-actions">
+              <form th:if="${q.status == 'NEW'}" method="post" th:action="@{/admin/demo/issue}">
+                <input type="hidden" name="label" th:value="${q.org != null} ? ${q.org} + ' ' + ${q.name} : ${q.name}">
+                <input type="hidden" name="requestId" th:value="${q.id}">
+                <button type="submit" class="btn primary">24시간·5회 발급</button>
+              </form>
+              <form th:if="${q.status == 'NEW'}" method="post" th:action="@{/admin/demo/requests/{id}/close(id=${q.id})}">
+                <button type="submit" class="btn">닫기</button>
+              </form>
+            </td>
+          </tr>
+          <tr th:if="${requests.isEmpty()}"><td colspan="8" class="adm-empty">아직 요청이 없습니다</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="adm-box">
+    <h2>발급한 토큰</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>받는 사람</th><th>발급</th><th>사용 기한</th><th>실행</th><th>마지막 사용</th><th>상태</th><th></th></tr></thead>
+        <tbody>
+          <tr th:each="t : ${tokens}" th:classappend="${!t.usable(now)} ? 'done'">
+            <td th:text="${t.label}"></td><td th:text="${time.format(t.createdAt)}"></td>
+            <td th:text="${time.format(t.expiresAt)}"></td><td th:text="${t.usedRuns} + ' / ' + ${t.maxRuns}"></td>
+            <td th:text="${t.lastUsedAt != null} ? ${time.format(t.lastUsedAt)} : '-'"></td>
+            <td th:text="${t.status(now)}"></td>
+            <td><form th:if="${t.usable(now)}" method="post" th:action="@{/admin/demo/tokens/{id}/revoke(id=${t.id})}">
+              <button type="submit" class="btn">회수</button></form></td>
+          </tr>
+          <tr th:if="${tokens.isEmpty()}"><td colspan="7" class="adm-empty">아직 발급한 토큰이 없습니다</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="adm-note">토큰 원문은 저장하지 않습니다(SHA-256만 저장). 실행이 다른 시연과 겹쳐 시작되지 못하면 횟수를 되돌려 줍니다. 관리자 토큰(.env)은 제한 없이 동작합니다.</p>
+  </section>
+</main>
+<script>
+document.querySelectorAll('[data-copy]').forEach(function (b) {
+  b.addEventListener('click', function () {
+    var t = document.getElementById(b.dataset.copy);
+    navigator.clipboard.writeText(t.value).then(function () { b.textContent = '복사했습니다'; });
+  });
+});
+</script>
+</body>
+</html>
