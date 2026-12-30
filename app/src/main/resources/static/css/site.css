@@ -333,3 +333,7 @@ header.top .dd-menu b { display:block; font-size:15px; } header.top .dd-menu sma
 .adm-ok{color:#065f46;background:#dcfce7;border-radius:8px;padding:10px 12px;font-size:14px}
 .adm-back{margin:16px 0 0;font-size:14px}
 .adm-top .btn{text-decoration:none}
+header.top nav a.nav-cv{background:#2563eb;color:#fff;padding:6px 14px;border-radius:999px;font-weight:600}
+header.top nav a.nav-cv:hover{background:#1d4ed8;color:#fff}
+.hero-cta{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:16px}
+.hero-cta span{color:var(--muted);font-size:15px;margin-left:6px}
