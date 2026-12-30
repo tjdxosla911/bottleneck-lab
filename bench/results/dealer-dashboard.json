@@ -1,18 +1,18 @@
-{"lab":"dealer-dashboard","at":"2026-12-23 15:23","runner":"bench/RunDealer.java","db":"Oracle Database Free 23ai","pool":10,"rushDealers":50,
+{"lab":"dealer-dashboard","at":"2026-12-29 23:52","runner":"bench/RunDealer.java","db":"Oracle Database Free 23ai","pool":10,"dealers":50,"mainYears":1,"probeDealer":25,
 "scale":[
-{"dealers":30,"seedSeconds":29.3,"jobs":167040,"assignments":1496304,"payments":499986,"paymentsThisMonth":8370,"beforeMs":1478.1,"beforeBlocks":104762,"afterMs":43.0,"afterBlocks":5034,"sameRows":true},
-{"dealers":100,"seedSeconds":95.8,"jobs":556800,"assignments":5004144,"payments":1669266,"paymentsThisMonth":27900,"beforeMs":14849.9,"beforeBlocks":1070716,"afterMs":170.0,"afterBlocks":16778,"sameRows":true},
-{"dealers":50,"seedSeconds":45.3,"jobs":278400,"assignments":2498544,"payments":834066,"paymentsThisMonth":13950,"beforeMs":3750.0,"beforeBlocks":276620,"afterMs":71.0,"afterBlocks":8362,"sameRows":true}
+{"years":2,"dealers":50,"seedSeconds":20.7,"jobs":114150,"assignments":1020294,"payments":341316,"beforeMs":7235.5,"beforeBlocks":6485,"afterMs":34.8,"afterBlocks":2272,"beforeJoinRows":1843650,"sameFigures":true},
+{"years":3,"dealers":50,"seedSeconds":28.0,"jobs":168900,"assignments":1513044,"payments":505566,"beforeMs":11209.7,"beforeBlocks":9636,"afterMs":51.0,"afterBlocks":3329,"beforeJoinRows":2730600,"sameFigures":true},
+{"years":1,"dealers":50,"seedSeconds":11.6,"jobs":59400,"assignments":527544,"payments":177066,"beforeMs":4034.7,"beforeBlocks":3345,"afterMs":19.2,"afterBlocks":1273,"beforeJoinRows":956700,"sameFigures":true}
 ],
 "rush":[
-{"variant":"before","users":1,"ok":1,"errors":0,"p50Ms":3767.4,"p95Ms":3767.4,"maxMs":3767.4},
-{"variant":"before","users":5,"ok":5,"errors":0,"p50Ms":6482.8,"p95Ms":6605.5,"maxMs":6605.5},
-{"variant":"before","users":10,"ok":10,"errors":0,"p50Ms":18134.6,"p95Ms":18900.5,"maxMs":18900.5},
-{"variant":"before","users":20,"ok":20,"errors":0,"p50Ms":36807.3,"p95Ms":40500.6,"maxMs":40500.6},
-{"variant":"before","users":50,"ok":20,"errors":30,"p50Ms":34945.3,"p95Ms":38910.7,"maxMs":38910.7},
-{"variant":"after","users":1,"ok":1,"errors":0,"p50Ms":80.4,"p95Ms":80.4,"maxMs":80.4},
-{"variant":"after","users":5,"ok":5,"errors":0,"p50Ms":91.5,"p95Ms":131.0,"maxMs":131.0},
-{"variant":"after","users":10,"ok":10,"errors":0,"p50Ms":202.6,"p95Ms":245.5,"maxMs":245.5},
-{"variant":"after","users":20,"ok":20,"errors":0,"p50Ms":314.4,"p95Ms":497.0,"maxMs":497.0},
-{"variant":"after","users":50,"ok":50,"errors":0,"p50Ms":765.8,"p95Ms":1168.7,"maxMs":1206.5}
+{"variant":"before","users":1,"ok":1,"errors":0,"p50Ms":3858.0,"p95Ms":3858.0,"maxMs":3858.0},
+{"variant":"before","users":5,"ok":5,"errors":0,"p50Ms":10155.1,"p95Ms":10268.6,"maxMs":10268.6},
+{"variant":"before","users":10,"ok":10,"errors":0,"p50Ms":47133.1,"p95Ms":49959.8,"maxMs":49959.8},
+{"variant":"before","users":20,"ok":20,"errors":0,"p50Ms":38226.8,"p95Ms":45539.7,"maxMs":45539.7},
+{"variant":"before","users":50,"ok":20,"errors":30,"p50Ms":43064.2,"p95Ms":49992.0,"maxMs":49992.0},
+{"variant":"after","users":1,"ok":1,"errors":0,"p50Ms":42.5,"p95Ms":42.5,"maxMs":42.5},
+{"variant":"after","users":5,"ok":5,"errors":0,"p50Ms":70.4,"p95Ms":72.0,"maxMs":72.0},
+{"variant":"after","users":10,"ok":10,"errors":0,"p50Ms":122.8,"p95Ms":145.4,"maxMs":145.4},
+{"variant":"after","users":20,"ok":20,"errors":0,"p50Ms":234.7,"p95Ms":310.7,"maxMs":310.7},
+{"variant":"after","users":50,"ok":50,"errors":0,"p50Ms":372.3,"p95Ms":590.2,"maxMs":609.9}
 ]}

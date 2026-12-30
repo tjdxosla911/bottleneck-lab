@@ -1,8 +1,15 @@
 name: lab
+x-logging: &log
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
 services:
   db:
     image: postgres:17-alpine
     container_name: lab-db
+    logging: *log
     restart: unless-stopped
     environment:
       POSTGRES_DB: lab
@@ -19,6 +26,7 @@ services:
   oracle:
     image: gvenzl/oracle-free:23-slim-faststart
     container_name: lab-oracle
+    logging: *log
     restart: unless-stopped
     environment:
       ORACLE_PASSWORD: ${ORACLE_PASSWORD}
@@ -36,12 +44,14 @@ services:
   redis:
     image: redis:8-alpine
     container_name: lab-redis
+    logging: *log
     restart: unless-stopped
 
   app:
     build: ./app
     image: lab-app:latest
     container_name: lab-app
+    logging: *log
     restart: unless-stopped
     depends_on:
       db:
@@ -51,6 +61,7 @@ services:
     environment:
       DB_PASSWORD: ${DB_PASSWORD}
       LAB_ADMIN_TOKEN: ${LAB_ADMIN_TOKEN}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
       ORACLE_PASSWORD: ${ORACLE_PASSWORD}
     mem_limit: 2g
     volumes:
@@ -64,6 +75,7 @@ services:
   demo:
     image: lab-app:latest
     container_name: lab-demo
+    logging: *log
     restart: unless-stopped
     depends_on:
       app:
@@ -71,6 +83,7 @@ services:
     environment:
       DB_PASSWORD: ${DB_PASSWORD}
       LAB_ADMIN_TOKEN: ${LAB_ADMIN_TOKEN}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
       ORACLE_PASSWORD: ${ORACLE_PASSWORD}
       JAVA_TOOL_OPTIONS: -XX:+ExitOnOutOfMemoryError
       SPRING_FLYWAY_ENABLED: "false"

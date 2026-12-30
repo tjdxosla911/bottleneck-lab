@@ -1,13 +1,13 @@
-// Lab 5 run: the dealer main screen, BEFORE (scalar subquery per figure per dealer) vs AFTER (aggregate once, join).
+// Lab 5 run: one dealer owner's home screen, BEFORE (join everything, then aggregate) vs AFTER (aggregate each table, join).
 // Single-file Java, no dependencies, talks to the app only over HTTP:
 //
 //   docker run --rm --network host -u $(id -u):$(id -g) -v $PWD:/repo -w /repo eclipse-temurin:25-jdk \
 //       java bench/RunDealer.java [--quick]
 //
-//   scale  30 / 100 / 50 dealers (reseeded each time, 50 last so the live demo runs on it):
-//          server-side time, median of 3 after 1 warm-up; both variants must return identical rows;
-//          blocks read = Oracle session logical reads during the query
-//   rush   at 50 dealers: N dealers open the main screen at the same moment (one request each)
+//   scale  50 dealers with 2 / 3 / 1 years of job history (reseeded each time, 1 year last so the live demo runs on it):
+//          dealer 25's screen, server-side time, median of 3 after 1 warm-up; both variants must return the same
+//          figures; blocks read = Oracle session logical reads during the query
+//   rush   at 1 year: N owners (dealers 1..N) open their screen at the same moment, one request each
 // Writes bench/results/dealer-dashboard.json (--quick: bench/results/quick/dealer-dashboard.json).
 
 import java.net.URI;
@@ -30,8 +30,11 @@ static final String BASE = "http://localhost:8081/lab/dealer";
 static final HttpClient HTTP = HttpClient.newBuilder().version(HttpClient.Version.HTTP_1_1)
         .connectTimeout(Duration.ofSeconds(5)).build();
 static String token;
-/** The real case: 50-odd dealers. The demo and the rush run on this size. */
-static final int RUSH_DEALERS = 50;
+/** The real case: 50-odd dealers. */
+static final int DEALERS = 50;
+/** The demo and the rush run on this much history. */
+static final int MAIN_YEARS = 1;
+static final int PROBE_DEALER = 25;
 
 record Response(int status, String body, double ms) { }
 
@@ -52,8 +55,8 @@ static double num(String json, String field) {
     return Double.parseDouble(m.group(1));
 }
 
-static String rowsOf(String json) {
-    return json.substring(json.indexOf("\"rows\":"));
+static String homeOf(String json) {
+    return json.substring(json.indexOf("\"home\":"), json.indexOf("\"jobs\":"));
 }
 
 static double median(List<Double> xs) {
@@ -66,23 +69,25 @@ static double r1(double x) {
     return Math.round(x * 10) / 10.0;
 }
 
-static String measure(int dealers, boolean quick) throws Exception {
+static String measure(int years, boolean quick) throws Exception {
     long t0 = System.nanoTime();
-    String size = call("POST", "/seed?dealers=" + dealers).body();
+    String size = call("POST", "/seed?dealers=" + DEALERS + "&years=" + years).body();
     double seedSeconds = r1((System.nanoTime() - t0) / 1e9);
-    StringBuilder out = new StringBuilder("{\"dealers\":" + dealers + ",\"seedSeconds\":" + seedSeconds);
-    for (String f : List.of("jobs", "assignments", "payments", "paymentsThisMonth")) {
+    StringBuilder out = new StringBuilder("{\"years\":" + years + ",\"dealers\":" + DEALERS + ",\"seedSeconds\":" + seedSeconds);
+    for (String f : List.of("jobs", "assignments", "payments")) {
         out.append(",\"").append(f).append("\":").append((long) num(size, f));
     }
-    Map<String, String> rows = new HashMap<>();
+    String q = "&dealer=" + PROBE_DEALER;
+    Map<String, String> home = new HashMap<>();
     for (String v : List.of("before", "after")) {
-        rows.put(v, rowsOf(call("GET", "/dashboard?variant=" + v).body()));   // warm-up
+        home.put(v, homeOf(call("GET", "/dashboard?variant=" + v + q).body()));   // warm-up
         List<Double> ms = new ArrayList<>();
-        for (int i = 0; i < (quick ? 1 : 3); i++) ms.add(num(call("GET", "/dashboard?variant=" + v).body(), "elapsedMs"));
+        for (int i = 0; i < (quick ? 1 : 3); i++) ms.add(num(call("GET", "/dashboard?variant=" + v + q).body(), "elapsedMs"));
         out.append(",\"").append(v).append("Ms\":").append(r1(median(ms)));
-        out.append(",\"").append(v).append("Blocks\":").append((long) num(call("GET", "/blocks?variant=" + v).body(), "blocks"));
+        out.append(",\"").append(v).append("Blocks\":").append((long) num(call("GET", "/blocks?variant=" + v + q).body(), "blocks"));
     }
-    out.append(",\"sameRows\":").append(rows.get("before").equals(rows.get("after"))).append("}");
+    out.append(",\"beforeJoinRows\":").append((long) num(call("GET", "/join-rows" + q.replace('&', '?')).body(), "rows"));
+    out.append(",\"sameFigures\":").append(home.get("before").equals(home.get("after"))).append("}");
     System.out.println(out);
     return out.toString();
 }
@@ -94,9 +99,10 @@ static String rush(String variant, int users) throws Exception {
     try (var pool = Executors.newVirtualThreadPerTaskExecutor()) {
         List<Future<Double>> fs = new ArrayList<>();
         for (int i = 0; i < users; i++) {
+            int dealer = i + 1;
             fs.add(pool.submit(() -> {
                 start.await();
-                return call("GET", "/dashboard?variant=" + variant).ms();
+                return call("GET", "/dashboard?variant=" + variant + "&dealer=" + dealer).ms();
             }));
         }
         for (Future<Double> f : fs) {
@@ -118,7 +124,7 @@ void main(String[] args) throws Exception {
     token = Files.readAllLines(Path.of(".env")).stream().filter(l -> l.startsWith("LAB_ADMIN_TOKEN="))
             .map(l -> l.substring(l.indexOf('=') + 1).trim()).findFirst().orElseThrow();
     List<String> scale = new ArrayList<>();
-    for (int n : quick ? List.of(RUSH_DEALERS) : List.of(30, 100, RUSH_DEALERS)) scale.add(measure(n, quick));
+    for (int y : quick ? List.of(MAIN_YEARS) : List.of(2, 3, MAIN_YEARS)) scale.add(measure(y, quick));
     List<Integer> users = quick ? List.of(1, 5) : List.of(1, 5, 10, 20, 50);
     List<String> rush = new ArrayList<>();
     for (String v : List.of("before", "after")) {
@@ -129,7 +135,7 @@ void main(String[] args) throws Exception {
         }
     }
     String json = "{\"lab\":\"dealer-dashboard\",\"at\":\"" + LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm"))
-            + "\",\"runner\":\"bench/RunDealer.java\",\"db\":\"Oracle Database Free 23ai\",\"pool\":10,\"rushDealers\":" + RUSH_DEALERS + ",\n\"scale\":[\n" + String.join(",\n", scale)
+            + "\",\"runner\":\"bench/RunDealer.java\",\"db\":\"Oracle Database Free 23ai\",\"pool\":10,\"dealers\":" + DEALERS + ",\"mainYears\":" + MAIN_YEARS + ",\"probeDealer\":" + PROBE_DEALER + ",\n\"scale\":[\n" + String.join(",\n", scale)
             + "\n],\n\"rush\":[\n" + String.join(",\n", rush) + "\n]}\n";
     Path out = quick ? Path.of("bench/results/quick/dealer-dashboard.json") : Path.of("bench/results/dealer-dashboard.json");
     Files.createDirectories(out.getParent());

@@ -28,7 +28,7 @@ public class DealerLabController {
 
     /** Public: the page's "run it" buttons. With the lab token (benchmark runner) the demo gates are skipped. */
     @GetMapping("/dashboard")
-    public ResponseEntity<?> load(@RequestParam String variant,
+    public ResponseEntity<?> load(@RequestParam String variant, @RequestParam(defaultValue = "1") int dealer,
                                   @RequestHeader(value = "X-Lab-Token", required = false) String token) {
         DashboardVariant v;
         try {
@@ -37,8 +37,10 @@ public class DealerLabController {
             return ResponseEntity.badRequest().build();
         }
         try {
-            Dashboard d = dashboard.load(v, guard.allows(token));
+            Dashboard d = dashboard.load(v, dealer, guard.allows(token));
             return ResponseEntity.ok(d);
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest().body(Map.of("message", "없는 대리점입니다"));
         } catch (DashboardBusy e) {
             return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS).body(Map.of("message", e.getMessage()));
         }
@@ -46,13 +48,13 @@ public class DealerLabController {
 
     /** Token-protected: rebuilds millions of rows (bench/RunDealer.java calls this per data size). */
     @PostMapping("/seed")
-    public ResponseEntity<?> seed(@RequestParam int dealers,
+    public ResponseEntity<?> seed(@RequestParam int dealers, @RequestParam int years,
                                   @RequestHeader(value = "X-Lab-Token", required = false) String token) {
         if (!guard.allows(token)) {
             return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
         }
         try {
-            return ResponseEntity.ok(data.reseed(dealers));
+            return ResponseEntity.ok(data.reseed(dealers, years));
         } catch (IllegalArgumentException e) {
             return ResponseEntity.badRequest().body(Map.of("message", e.getMessage()));
         }
@@ -63,13 +65,23 @@ public class DealerLabController {
         return guard.allows(token) ? ResponseEntity.ok(data.size()) : ResponseEntity.status(HttpStatus.FORBIDDEN).build();
     }
 
-    /** Token-protected: EXPLAIN ANALYZE runs the query for real. */
+    /** Token-protected: runs the query for real and reports the session logical reads it caused. */
     @GetMapping("/blocks")
-    public ResponseEntity<?> blocks(@RequestParam String variant,
+    public ResponseEntity<?> blocks(@RequestParam String variant, @RequestParam int dealer,
                                     @RequestHeader(value = "X-Lab-Token", required = false) String token) {
         if (!guard.allows(token)) {
             return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
         }
-        return ResponseEntity.ok(Map.of("blocks", data.blocksRead(DashboardVariant.parse(variant))));
+        return ResponseEntity.ok(Map.of("blocks", data.blocksRead(DashboardVariant.parse(variant), dealer)));
+    }
+
+    /** Token-protected: how many rows the BEFORE join multiplies into for this dealer. */
+    @GetMapping("/join-rows")
+    public ResponseEntity<?> joinRows(@RequestParam int dealer,
+                                      @RequestHeader(value = "X-Lab-Token", required = false) String token) {
+        if (!guard.allows(token)) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
+        }
+        return ResponseEntity.ok(Map.of("rows", data.beforeJoinRows(dealer)));
     }
 }

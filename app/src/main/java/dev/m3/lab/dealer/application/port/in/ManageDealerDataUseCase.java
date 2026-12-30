@@ -6,10 +6,13 @@ import dev.m3.lab.dealer.domain.DataSize;
 /** Benchmark support: rebuild the fake data at a given size, and count the blocks a variant reads. */
 public interface ManageDealerDataUseCase {
 
-    DataSize reseed(int dealers);
+    DataSize reseed(int dealers, int years);
 
     DataSize size();
 
-    /** Shared blocks (hit + read) the whole statement touched, from EXPLAIN (ANALYZE, BUFFERS). */
-    long blocksRead(DashboardVariant variant);
+    /** Oracle session logical reads during one run of the variant's figures query for this dealer. */
+    long blocksRead(DashboardVariant variant, int dealerId);
+
+    /** Rows BEFORE's join builds for this dealer before aggregating. */
+    long beforeJoinRows(int dealerId);
 }

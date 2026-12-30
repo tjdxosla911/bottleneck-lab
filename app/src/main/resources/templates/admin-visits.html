@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>방문 기록 · 관리자</title>
+  <link rel="stylesheet" th:href="@{/css/site.css}">
+</head>
+<body class="adm">
+<header class="adm-top">
+  <b>Bottleneck Lab · 방문 기록</b>
+  <nav>
+    <a th:each="d : ${ {1, 7, 30, 90} }" th:href="@{/admin/visits(days=${d}, bots=${r.bots})}"
+       th:classappend="${d == r.days} ? 'on'" th:text="${d == 1} ? '오늘' : ${d} + '일'"></a>
+    <a th:href="@{/admin/visits(days=${r.days}, bots=${!r.bots})}" th:classappend="${r.bots} ? 'on'">봇 포함</a>
+  </nav>
+  <form method="post" th:action="@{/admin/logout}"><button type="submit" class="btn">로그아웃</button></form>
+</header>
+<main class="adm-wrap">
+  <div class="adm-stats">
+    <div><small>페이지 조회</small><b th:text="${#numbers.formatInteger(r.pageViews, 1, 'COMMA')}"></b></div>
+    <div><small>방문자 (IP 기준)</small><b th:text="${#numbers.formatInteger(r.visitors, 1, 'COMMA')}"></b></div>
+    <div><small>이력서 다운로드</small><b th:text="${#numbers.formatInteger(r.resumeDownloads, 1, 'COMMA')}"></b></div>
+  </div>
+
+  <section class="adm-box" th:if="${!r.daily.isEmpty()}" th:with="max=${r.maxDaily()}">
+    <h2>날짜별 조회</h2>
+    <div class="adm-bars">
+      <div th:each="c : ${r.daily}" class="adm-bar">
+        <span th:text="${c.key.substring(5)}"></span>
+        <i th:style="'width:' + ${c.n * 100 / max} + '%'"></i>
+        <b th:text="${c.n}"></b>
+      </div>
+    </div>
+  </section>
+
+  <div class="adm-grid">
+    <section class="adm-box"><h2>많이 본 페이지</h2>
+      <table><tr th:each="c : ${r.pages}"><td th:text="${c.key}"></td><td class="n" th:text="${c.n}"></td></tr>
+        <tr th:if="${r.pages.isEmpty()}"><td class="adm-empty">아직 없음</td></tr></table></section>
+    <section class="adm-box"><h2>국가</h2>
+      <table><tr th:each="c : ${r.countries}"><td th:text="${country.apply(c.key)}"></td><td class="n" th:text="${c.n}"></td></tr>
+        <tr th:if="${r.countries.isEmpty()}"><td class="adm-empty">아직 없음</td></tr></table></section>
+    <section class="adm-box"><h2>유입 경로</h2>
+      <table><tr th:each="c : ${r.referrers}"><td th:text="${c.key}"></td><td class="n" th:text="${c.n}"></td></tr>
+        <tr th:if="${r.referrers.isEmpty()}"><td class="adm-empty">직접 접속만 있음</td></tr></table></section>
+  </div>
+
+  <section class="adm-box">
+    <h2>최근 방문 <small th:text="'최대 200건 · 한국 시간'"></small></h2>
+    <div class="table-wrap">
+      <table class="adm-recent">
+        <thead><tr><th>시각</th><th>IP</th><th>위치</th><th>페이지</th><th>유입</th><th>브라우저</th></tr></thead>
+        <tbody>
+          <tr th:each="v : ${r.recent}" th:classappend="${v.bot} ? 'bot'">
+            <td th:text="${time.format(v.at)}"></td>
+            <td th:text="${v.ip}"></td>
+            <td th:text="${country.apply(v.country)} + (${v.city != null} ? ' · ' + ${v.city} : '')"></td>
+            <td th:text="${v.path}"></td>
+            <td th:text="${v.referrerHost() != null} ? ${v.referrerHost()} : '직접'" th:title="${v.referrer}"></td>
+            <td th:text="${v.agentLabel()} + (${v.bot} ? ' (봇)' : '')" th:title="${v.userAgent}"></td>
+          </tr>
+          <tr th:if="${r.recent.isEmpty()}"><td colspan="6" class="adm-empty">이 기간에는 방문 기록이 없습니다</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+  <p class="adm-note">외부(Cloudflare 경유) 접속만 기록합니다. 관리자로 로그인한 동안의 내 방문, 정적 파일, 측정용 API는 빠집니다. 기록은 90일 뒤 자동 삭제됩니다.</p>
+</main>
+</body>
+</html>

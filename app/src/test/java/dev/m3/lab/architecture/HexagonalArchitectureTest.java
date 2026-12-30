@@ -52,6 +52,11 @@ class HexagonalArchitectureTest {
     }
 
     @Test
+    void visit_log_is_hexagonal() {
+        hexagon("visit");
+    }
+
+    @Test
     void pms_is_hexagonal() {
         hexagon("pms");
     }
@@ -96,13 +101,13 @@ class HexagonalArchitectureTest {
 
     @Test
     void labs_are_independent() {
-        slices().matching("dev.m3.lab.(event|excel|query|demo|progress|pms|dealer)..").should().notDependOnEachOther().check(classes);
+        slices().matching("dev.m3.lab.(event|excel|query|demo|progress|pms|dealer|visit)..").should().notDependOnEachOther().check(classes);
     }
 
     @Test
     void global_does_not_depend_on_any_lab() {
         noClasses().that().resideInAPackage("dev.m3.lab.global..")
-                .should().dependOnClassesThat().resideInAnyPackage("dev.m3.lab.event..", "dev.m3.lab.excel..", "dev.m3.lab.query..", "dev.m3.lab.demo..", "dev.m3.lab.progress..", "dev.m3.lab.pms..", "dev.m3.lab.dealer..")
+                .should().dependOnClassesThat().resideInAnyPackage("dev.m3.lab.event..", "dev.m3.lab.excel..", "dev.m3.lab.query..", "dev.m3.lab.demo..", "dev.m3.lab.progress..", "dev.m3.lab.pms..", "dev.m3.lab.dealer..", "dev.m3.lab.visit..")
                 .because("global holds what every lab shares; it must not know a lab")
                 .check(classes);
     }

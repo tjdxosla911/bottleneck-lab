@@ -20,13 +20,13 @@ public class DealerPageController {
         this.benchResults = benchResults;
     }
 
-    /** The recorded run (bench/run-dealer.py) plus the SQL the live buttons execute. */
+    /** The recorded run (bench/RunDealer.java) plus the SQL the live buttons execute. */
     @GetMapping("/labs/dealer-dashboard")
     public String page(Model model) {
         Map<String, Object> run = benchResults.loadSingle("dealer-dashboard");
         model.addAttribute("run", run);
-        Map<String, Map<?, ?>> scale = index(run.get("scale"), m -> String.valueOf(m.get("dealers")));
-        model.addAttribute("main", scale.get(String.valueOf(run.get("rushDealers"))));
+        Map<String, Map<?, ?>> scale = index(run.get("scale"), m -> String.valueOf(m.get("years")));
+        model.addAttribute("main", scale.get(String.valueOf(run.get("mainYears"))));
         model.addAttribute("scale", scale);
         model.addAttribute("rush", index(run.get("rush"), m -> m.get("variant") + "-" + m.get("users")));
         model.addAttribute("sqlBefore", DashboardVariant.BEFORE.sql());

@@ -1,56 +1,90 @@
 package dev.m3.lab.dealer.domain;
 
 /**
- * The same dealer main screen, two ways, in Oracle SQL (the real project ran on Oracle). Both read the same tables
- * with the same indexes and the same index-friendly month range; only the shape of the SQL differs.
+ * One dealer owner's home screen, two ways, in Oracle SQL (the real project ran on Oracle). Both take :dealerId,
+ * read the same tables with the same indexes, and return the same figures; only the shape of the SQL differs.
+ * "To be paid" covers every unpaid payment, so it reaches back through the dealer's whole job history.
  */
 public enum DashboardVariant {
 
-    /** Legacy shape: one scalar subquery per figure per dealer, each re-reading this month's payments of every dealer. */
+    /**
+     * Legacy shape: join everything the screen needs in one go, then aggregate. Workers join on the dealer, and
+     * assignments and payments join on the job, so every row multiplies the others; COUNT(DISTINCT) and a
+     * ROW_NUMBER per payment undo the duplicates afterwards.
+     */
     BEFORE("""
-            SELECT d.id, d.name, d.region,
-              (SELECT NVL(SUM(p.amount), 0) FROM dl_payment p JOIN dl_job j ON j.id = p.job_id
-                WHERE j.dealer_id = d.id AND p.status = 'PAID' AND p.due_on >= TRUNC(SYSDATE, 'MM') AND p.due_on < ADD_MONTHS(TRUNC(SYSDATE, 'MM'), 1)) AS paid_amount,
-              (SELECT COUNT(*) FROM dl_payment p JOIN dl_job j ON j.id = p.job_id
-                WHERE j.dealer_id = d.id AND p.status = 'PAID' AND p.due_on >= TRUNC(SYSDATE, 'MM') AND p.due_on < ADD_MONTHS(TRUNC(SYSDATE, 'MM'), 1)) AS paid_count,
-              (SELECT NVL(SUM(p.amount), 0) FROM dl_payment p JOIN dl_job j ON j.id = p.job_id
-                WHERE j.dealer_id = d.id AND p.status = 'WAIT' AND p.due_on >= TRUNC(SYSDATE, 'MM') AND p.due_on < ADD_MONTHS(TRUNC(SYSDATE, 'MM'), 1)) AS wait_amount,
-              (SELECT COUNT(*) FROM dl_worker w WHERE w.dealer_id = d.id AND w.grade = 'TECH' AND w.active = 1) AS techs,
-              (SELECT COUNT(*) FROM dl_worker w WHERE w.dealer_id = d.id AND w.grade = 'HELPER' AND w.active = 1) AS helpers,
-              (SELECT COUNT(DISTINCT a.worker_id) FROM dl_assignment a JOIN dl_job j ON j.id = a.job_id
-                WHERE j.dealer_id = d.id AND a.work_date = TRUNC(SYSDATE)) AS on_site_today,
-              (SELECT COUNT(*) FROM dl_job j WHERE j.dealer_id = d.id
-                AND j.start_date >= TRUNC(SYSDATE, 'MM') AND j.start_date < ADD_MONTHS(TRUNC(SYSDATE, 'MM'), 1)) AS jobs_this_month
-            FROM dl_dealer d ORDER BY d.id
+            SELECT MAX(x.dealer_id) AS dealer_id, MAX(x.name) AS name, MAX(x.region) AS region,
+              COUNT(DISTINCT CASE WHEN x.start_date >= TRUNC(SYSDATE, 'MM') AND x.end_date < TRUNC(SYSDATE) THEN x.job_id END) AS jobs_done,
+              COUNT(DISTINCT CASE WHEN x.start_date >= TRUNC(SYSDATE, 'MM') AND x.start_date <= TRUNC(SYSDATE)
+                                   AND x.end_date >= TRUNC(SYSDATE) THEN x.job_id END) AS jobs_doing,
+              COUNT(DISTINCT CASE WHEN x.start_date > TRUNC(SYSDATE) AND x.start_date < ADD_MONTHS(TRUNC(SYSDATE, 'MM'), 1) THEN x.job_id END) AS jobs_planned,
+              NVL(SUM(CASE WHEN x.pay_rn = 1 AND x.status = 'PAID' AND x.due_on >= TRUNC(SYSDATE, 'MM')
+                            AND x.due_on < ADD_MONTHS(TRUNC(SYSDATE, 'MM'), 1) THEN x.amount END), 0) AS paid_this_month,
+              NVL(SUM(CASE WHEN x.pay_rn = 1 AND x.status = 'WAIT' THEN x.amount END), 0) AS to_be_paid,
+              COUNT(DISTINCT CASE WHEN x.grade = 'TECH' AND x.active = 1 THEN x.worker_id END) AS techs,
+              COUNT(DISTINCT CASE WHEN x.grade = 'HELPER' AND x.active = 1 THEN x.worker_id END) AS helpers,
+              COUNT(DISTINCT CASE WHEN x.work_date = TRUNC(SYSDATE) THEN x.on_site_worker END) AS on_site_today
+            FROM (
+              SELECT d.id AS dealer_id, d.name, d.region, j.id AS job_id, j.start_date, j.end_date,
+                     w.id AS worker_id, w.grade, w.active, a.worker_id AS on_site_worker, a.work_date,
+                     p.amount, p.status, p.due_on,
+                     ROW_NUMBER() OVER (PARTITION BY p.id ORDER BY a.id, w.id) AS pay_rn
+              FROM dl_dealer d
+              JOIN dl_worker w ON w.dealer_id = d.id
+              JOIN dl_job j ON j.dealer_id = d.id
+              LEFT JOIN dl_assignment a ON a.job_id = j.id
+              LEFT JOIN dl_payment p ON p.job_id = j.id
+              WHERE d.id = :dealerId) x
             """),
 
-    /** Aggregate each table once (GROUP BY dealer), then join the small results to the dealer list. */
+    /** Aggregation split: each table is aggregated on its own for this dealer, then the one-row results are joined. */
     AFTER("""
-            WITH pay AS (
-              SELECT j.dealer_id,
-                     SUM(CASE WHEN p.status = 'PAID' THEN p.amount END) AS paid_amount,
-                     COUNT(CASE WHEN p.status = 'PAID' THEN 1 END)      AS paid_count,
-                     SUM(CASE WHEN p.status = 'WAIT' THEN p.amount END) AS wait_amount
+            WITH jobs AS (
+              SELECT COUNT(CASE WHEN end_date < TRUNC(SYSDATE) THEN 1 END) AS jobs_done,
+                     COUNT(CASE WHEN start_date <= TRUNC(SYSDATE) AND end_date >= TRUNC(SYSDATE) THEN 1 END) AS jobs_doing,
+                     COUNT(CASE WHEN start_date > TRUNC(SYSDATE) THEN 1 END) AS jobs_planned
+              FROM dl_job
+              WHERE dealer_id = :dealerId AND start_date >= TRUNC(SYSDATE, 'MM') AND start_date < ADD_MONTHS(TRUNC(SYSDATE, 'MM'), 1)),
+            pay AS (
+              SELECT NVL(SUM(CASE WHEN p.status = 'PAID' AND p.due_on >= TRUNC(SYSDATE, 'MM')
+                                   AND p.due_on < ADD_MONTHS(TRUNC(SYSDATE, 'MM'), 1) THEN p.amount END), 0) AS paid_this_month,
+                     NVL(SUM(CASE WHEN p.status = 'WAIT' THEN p.amount END), 0) AS to_be_paid
               FROM dl_payment p JOIN dl_job j ON j.id = p.job_id
-              WHERE p.due_on >= TRUNC(SYSDATE, 'MM') AND p.due_on < ADD_MONTHS(TRUNC(SYSDATE, 'MM'), 1)
-              GROUP BY j.dealer_id),
+              WHERE j.dealer_id = :dealerId),
             crew AS (
-              SELECT dealer_id, COUNT(CASE WHEN grade = 'TECH' THEN 1 END) AS techs, COUNT(CASE WHEN grade = 'HELPER' THEN 1 END) AS helpers
-              FROM dl_worker WHERE active = 1 GROUP BY dealer_id),
+              SELECT COUNT(CASE WHEN grade = 'TECH' THEN 1 END) AS techs, COUNT(CASE WHEN grade = 'HELPER' THEN 1 END) AS helpers
+              FROM dl_worker WHERE dealer_id = :dealerId AND active = 1),
             today AS (
-              SELECT j.dealer_id, COUNT(DISTINCT a.worker_id) AS on_site_today
-              FROM dl_assignment a JOIN dl_job j ON j.id = a.job_id WHERE a.work_date = TRUNC(SYSDATE) GROUP BY j.dealer_id),
-            jobs AS (
-              SELECT dealer_id, COUNT(*) AS jobs_this_month FROM dl_job
-              WHERE start_date >= TRUNC(SYSDATE, 'MM') AND start_date < ADD_MONTHS(TRUNC(SYSDATE, 'MM'), 1)
-              GROUP BY dealer_id)
-            SELECT d.id, d.name, d.region, NVL(pay.paid_amount, 0) AS paid_amount, NVL(pay.paid_count, 0) AS paid_count,
-                   NVL(pay.wait_amount, 0) AS wait_amount, NVL(crew.techs, 0) AS techs, NVL(crew.helpers, 0) AS helpers,
-                   NVL(today.on_site_today, 0) AS on_site_today, NVL(jobs.jobs_this_month, 0) AS jobs_this_month
-            FROM dl_dealer d LEFT JOIN pay ON pay.dealer_id = d.id LEFT JOIN crew ON crew.dealer_id = d.id
-                 LEFT JOIN today ON today.dealer_id = d.id LEFT JOIN jobs ON jobs.dealer_id = d.id
-            ORDER BY d.id
+              SELECT COUNT(DISTINCT a.worker_id) AS on_site_today
+              FROM dl_assignment a JOIN dl_job j ON j.id = a.job_id
+              WHERE j.dealer_id = :dealerId AND a.work_date = TRUNC(SYSDATE))
+            SELECT d.id AS dealer_id, d.name, d.region, jobs.jobs_done, jobs.jobs_doing, jobs.jobs_planned,
+                   pay.paid_this_month, pay.to_be_paid, crew.techs, crew.helpers, today.on_site_today
+            FROM dl_dealer d CROSS JOIN jobs CROSS JOIN pay CROSS JOIN crew CROSS JOIN today
+            WHERE d.id = :dealerId
             """);
+
+    /** Benchmark only: how many rows BEFORE's join builds before it aggregates (the FROM clause of BEFORE, counted). */
+    public static final String BEFORE_JOIN_ROWS = """
+            SELECT COUNT(*)
+            FROM dl_dealer d
+            JOIN dl_worker w ON w.dealer_id = d.id
+            JOIN dl_job j ON j.dealer_id = d.id
+            LEFT JOIN dl_assignment a ON a.job_id = j.id
+            LEFT JOIN dl_payment p ON p.job_id = j.id
+            WHERE d.id = :dealerId
+            """;
+
+    /** This month's job list under the figures. Not part of the comparison: both variants run this same query. */
+    public static final String JOB_LIST = """
+            SELECT j.id, j.site_name, j.product, j.start_date, j.end_date,
+                   NVL(SUM(p.amount), 0) AS amount, NVL(SUM(CASE WHEN p.status = 'PAID' THEN p.amount END), 0) AS paid
+            FROM dl_job j LEFT JOIN dl_payment p ON p.job_id = j.id
+            WHERE j.dealer_id = :dealerId
+              AND j.start_date >= TRUNC(SYSDATE, 'MM') AND j.start_date < ADD_MONTHS(TRUNC(SYSDATE, 'MM'), 1)
+            GROUP BY j.id, j.site_name, j.product, j.start_date, j.end_date
+            ORDER BY j.start_date DESC, j.id
+            """;
 
     private final String sql;
 

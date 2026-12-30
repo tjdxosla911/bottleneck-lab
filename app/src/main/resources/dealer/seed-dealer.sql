@@ -1,6 +1,7 @@
--- Lab 5 seed (Oracle), run by the app: POST /lab/dealer/seed?dealers=N (token-protected). :dealers is replaced by N.
+-- Lab 5 seed (Oracle), run by the app: POST /lab/dealer/seed?dealers=N&years=Y (token-protected).
+-- :dealers and :years are replaced by N and Y.
 -- Statements are separated by a line holding only "/". Fake data only. Each dealer: 30 workers (12 technicians,
--- 18 helpers, 1 in 10 inactive), 3 jobs a day from 5 years ago to 30 days ahead, 1 technician + 2 helpers on every
+-- 18 helpers, 1 in 10 inactive), 3 jobs a day from Y years ago to 30 days ahead, 1 technician + 2 helpers on every
 -- job day, one payment per worker per job, due 10 days after the job's last day; 1 in 33 past jobs still unpaid.
 BEGIN
   FOR t IN (SELECT table_name FROM user_tables WHERE table_name IN ('DL_PAYMENT','DL_ASSIGNMENT','DL_JOB','DL_WORKER','DL_DEALER')) LOOP
@@ -34,11 +35,12 @@ SELECT (d.id - 1) * 30 + w.n, d.id, '작업자 ' || ((d.id - 1) * 30 + w.n),
 FROM dl_dealer d CROSS JOIN (SELECT LEVEL n FROM dual CONNECT BY LEVEL <= 30) w
 /
 INSERT /*+ APPEND */ INTO dl_job
-SELECT ROWNUM, d.id, '현장 ' || d.id || '-' || dy.n || '-' || k.n,
+SELECT ROWNUM, d.id, DECODE(MOD(d.id + dy.n * 3 + k.n, 8), 0,'한빛',1,'푸른숲',2,'새솔',3,'늘봄',4,'해든',5,'다온',6,'가람','마루')
+         || '아파트 ' || (101 + MOD(dy.n * 7 + k.n, 12)) || '동',
        DECODE(k.n, 1, '창호', 2, '장식재', '특판'),
        TRUNC(SYSDATE) - dy.n, TRUNC(SYSDATE) - dy.n + 1 + MOD(d.id + dy.n + k.n, 3)
 FROM dl_dealer d
-CROSS JOIN (SELECT LEVEL - 31 n FROM dual CONNECT BY LEVEL <= 365 * 5 + 31) dy
+CROSS JOIN (SELECT LEVEL - 31 n FROM dual CONNECT BY LEVEL <= 365 * :years + 31) dy
 CROSS JOIN (SELECT LEVEL n FROM dual CONNECT BY LEVEL <= 3) k
 /
 COMMIT

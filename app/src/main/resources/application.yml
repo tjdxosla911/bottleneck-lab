@@ -45,8 +45,13 @@ server:
   servlet:
     session:
       tracking-modes: cookie
+      cookie:
+        http-only: true
+        secure: true
+        same-site: strict
 lab:
   admin-token: ${LAB_ADMIN_TOKEN:}
+  admin-password: ${ADMIN_PASSWORD:}
   # Lab 5 only (the real project ran on Oracle). Compose service "oracle".
   oracle:
     url: jdbc:oracle:thin:@//oracle:1521/FREEPDB1
