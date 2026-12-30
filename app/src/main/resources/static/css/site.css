@@ -313,7 +313,7 @@ header.top .dd-menu b { display:block; font-size:15px; } header.top .dd-menu sma
 .adm-top nav a.on{background:#2563eb;color:#fff}
 .adm-top form{margin:0}
 .adm-wrap{max-width:1360px;margin:0 auto;padding:24px 28px}
-.adm-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:16px}
+.adm-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:16px}
 .adm-stats div,.adm-box{background:#fff;border:1px solid #e5e7eb;border-radius:14px;padding:16px 20px}
 .adm-stats small{display:block;color:#6b7280;font-size:13px;font-weight:600}
 .adm-stats b{font-size:30px}
@@ -329,3 +329,4 @@ header.top .dd-menu b { display:block; font-size:15px; } header.top .dd-menu sma
 .adm-recent tr.bot td{color:#9ca3af}
 .adm-empty{color:#9ca3af;text-align:center}
 .adm-note{color:#6b7280;font-size:13px}
+.adm-try{display:grid;grid-template-columns:280px 1fr;gap:20px;align-items:start}

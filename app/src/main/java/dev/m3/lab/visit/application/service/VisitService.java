@@ -55,9 +55,11 @@ public class VisitService implements RecordVisitUseCase, VisitReportQuery, Purge
         int d = PERIODS.contains(days) ? days : 7;
         LocalDate from = LocalDate.now(Visit.KST).minusDays(d - 1L);
         return new VisitReport(d, bots, store.pageViews(from, bots), store.visitors(from, bots),
-                store.pathHits(from, bots, "/files/"), store.daily(from, bots),
-                store.top(Dimension.PATH, from, bots, 15), store.top(Dimension.COUNTRY, from, bots, 15),
-                store.top(Dimension.REFERRER_HOST, from, bots, 15), store.recent(from, bots, 200));
+                store.pathHits(from, bots, "/files/"), store.tries(from, bots), store.testers(from, bots),
+                store.daily(from, bots), store.top(Dimension.PATH, from, bots, 15),
+                store.top(Dimension.COUNTRY, from, bots, 15), store.top(Dimension.REFERRER_HOST, from, bots, 15),
+                store.tryKinds(from, bots), store.testerList(from, bots, 50), store.recentTries(from, bots, 100),
+                store.recent(from, bots, 200));
     }
 
     @Override

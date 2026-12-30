@@ -44,10 +44,16 @@ class VisitJpa {
     @Column(nullable = false)
     boolean bot;
 
+    @Column(nullable = false)
+    String kind;
+
+    String action;
+    String result;
+
     protected VisitJpa() { }
 
     VisitJpa(Instant at, LocalDate day, String ip, String country, String city, String path, String referrer,
-             String referrerHost, String userAgent, boolean bot) {
+             String referrerHost, String userAgent, boolean bot, String kind, String action, String result) {
         this.at = at;
         this.day = day;
         this.ip = ip;
@@ -58,5 +64,8 @@ class VisitJpa {
         this.referrerHost = referrerHost;
         this.userAgent = userAgent;
         this.bot = bot;
+        this.kind = kind;
+        this.action = action;
+        this.result = result;
     }
 }

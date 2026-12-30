@@ -7,9 +7,14 @@ import java.time.ZoneId;
 import java.util.Locale;
 import java.util.regex.Pattern;
 
-/** One page view from the internet. country/city come from Cloudflare's visitor headers and may be null. */
+/**
+ * One page view, or one demo try (kind ACTION, with what was tried and how it went), from the internet.
+ * country/city come from Cloudflare's visitor headers and may be null.
+ */
 public record Visit(Instant at, String ip, String country, String city, String path, String referrer,
-                    String userAgent, boolean bot) {
+                    String userAgent, boolean bot, Kind kind, String action, String result) {
+
+    public enum Kind { PAGE, ACTION }
 
     public static final ZoneId KST = ZoneId.of("Asia/Seoul");
 
@@ -19,22 +24,39 @@ public record Visit(Instant at, String ip, String country, String city, String p
 
     public static Visit of(Instant at, String ip, String country, String city, String path, String referrer, String userAgent) {
         return new Visit(at, ip, blankToNull(country), blankToNull(city), cut(path, 300), cut(blankToNull(referrer), 500),
-                cut(blankToNull(userAgent), 400), userAgent == null || userAgent.isBlank() || BOT.matcher(userAgent).find());
+                cut(blankToNull(userAgent), 400), userAgent == null || userAgent.isBlank() || BOT.matcher(userAgent).find(),
+                Kind.PAGE, null, null);
+    }
+
+    /** A demo try: action says what was tried ("Lab 5 · After · 대리점 025"), result how it went. */
+    public static Visit action(Instant at, String ip, String country, String city, String path, String referrer,
+                               String userAgent, String action, String result) {
+        Visit v = of(at, ip, country, city, path, referrer, userAgent);
+        return new Visit(v.at, v.ip, v.country, v.city, v.path, v.referrer, v.userAgent, v.bot, Kind.ACTION,
+                cut(action, 200), cut(result, 120));
     }
 
     public LocalDate day() {
         return at.atZone(KST).toLocalDate();
     }
 
-    /** "google.com" from "https://www.google.com/search?q=…"; null when there is no referrer. */
+    /** The public site itself: a referrer from here is a move between its own pages, not an inflow. */
+    public static final String SITE_HOST = "bn.bestrealinfo.com";
+
+    /** "google.com" from "https://www.google.com/search?q=…"; null when there is no referrer or it is this site. */
     public String referrerHost() {
         if (referrer == null) return null;
         try {
             String host = URI.create(referrer).getHost();
-            return host == null ? null : cut(host.startsWith("www.") ? host.substring(4) : host, 200);
+            if (host == null || SITE_HOST.equals(host)) return null;
+            return cut(host.startsWith("www.") ? host.substring(4) : host, 200);
         } catch (IllegalArgumentException e) {
             return null;
         }
+    }
+
+    public boolean fromThisSite() {
+        return referrer != null && referrer.startsWith("https://" + SITE_HOST + "/");
     }
 
     /** "Chrome · Windows": enough to tell visitors apart on the admin page, not a full user-agent parser. */

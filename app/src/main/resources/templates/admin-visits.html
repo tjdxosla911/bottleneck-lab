@@ -20,8 +20,48 @@
   <div class="adm-stats">
     <div><small>페이지 조회</small><b th:text="${#numbers.formatInteger(r.pageViews, 1, 'COMMA')}"></b></div>
     <div><small>방문자 (IP 기준)</small><b th:text="${#numbers.formatInteger(r.visitors, 1, 'COMMA')}"></b></div>
+    <div><small>데모 체험</small><b th:text="${#numbers.formatInteger(r.tries, 1, 'COMMA')} + '회 · ' + ${r.testers} + '명'"></b></div>
     <div><small>이력서 다운로드</small><b th:text="${#numbers.formatInteger(r.resumeDownloads, 1, 'COMMA')}"></b></div>
   </div>
+
+  <section class="adm-box">
+    <h2>데모를 체험한 방문자 <small>IP 기준 · 최대 50명</small></h2>
+    <div class="adm-try">
+      <table class="adm-kinds"><tr th:each="c : ${r.tryKinds}"><td th:text="${c.key}"></td><td class="n" th:text="${c.n}"></td></tr>
+        <tr th:if="${r.tryKinds.isEmpty()}"><td class="adm-empty">아직 없음</td></tr></table>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>IP</th><th>위치</th><th>체험</th><th>본 페이지</th><th>처음</th><th>마지막</th></tr></thead>
+          <tbody>
+            <tr th:each="t : ${r.testerList}">
+              <td th:text="${t.ip}"></td>
+              <td th:text="${country.apply(t.country)} + (${t.city != null} ? ' · ' + ${t.city} : '')"></td>
+              <td th:text="${t.tries} + '회'"></td><td th:text="${t.pages} + '개'"></td>
+              <td th:text="${time.format(t.first)}"></td><td th:text="${time.format(t.last)}"></td>
+            </tr>
+            <tr th:if="${r.testerList.isEmpty()}"><td colspan="6" class="adm-empty">이 기간에는 체험한 방문자가 없습니다</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="adm-box" th:if="${!r.recentTries.isEmpty()}">
+    <h2>최근 체험 <small>최대 100건</small></h2>
+    <div class="table-wrap">
+      <table class="adm-recent">
+        <thead><tr><th>시각</th><th>IP</th><th>위치</th><th>체험</th><th>내용 · 결과</th><th>브라우저</th></tr></thead>
+        <tbody>
+          <tr th:each="v : ${r.recentTries}" th:classappend="${v.bot} ? 'bot'">
+            <td th:text="${time.format(v.at)}"></td><td th:text="${v.ip}"></td>
+            <td th:text="${country.apply(v.country)} + (${v.city != null} ? ' · ' + ${v.city} : '')"></td>
+            <td th:text="${v.action}"></td><td th:text="${v.result}"></td>
+            <td th:text="${v.agentLabel()} + (${v.bot} ? ' (봇)' : '')" th:title="${v.userAgent}"></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
 
   <section class="adm-box" th:if="${!r.daily.isEmpty()}" th:with="max=${r.maxDaily()}">
     <h2>날짜별 조회</h2>
@@ -47,7 +87,7 @@
   </div>
 
   <section class="adm-box">
-    <h2>최근 방문 <small th:text="'최대 200건 · 한국 시간'"></small></h2>
+    <h2>최근 페이지 조회 <small th:text="'최대 200건 · 한국 시간'"></small></h2>
     <div class="table-wrap">
       <table class="adm-recent">
         <thead><tr><th>시각</th><th>IP</th><th>위치</th><th>페이지</th><th>유입</th><th>브라우저</th></tr></thead>
@@ -57,7 +97,7 @@
             <td th:text="${v.ip}"></td>
             <td th:text="${country.apply(v.country)} + (${v.city != null} ? ' · ' + ${v.city} : '')"></td>
             <td th:text="${v.path}"></td>
-            <td th:text="${v.referrerHost() != null} ? ${v.referrerHost()} : '직접'" th:title="${v.referrer}"></td>
+            <td th:text="${v.referrerHost() != null} ? ${v.referrerHost()} : (${v.fromThisSite()} ? '사이트 내' : '직접')" th:title="${v.referrer}"></td>
             <td th:text="${v.agentLabel()} + (${v.bot} ? ' (봇)' : '')" th:title="${v.userAgent}"></td>
           </tr>
           <tr th:if="${r.recent.isEmpty()}"><td colspan="6" class="adm-empty">이 기간에는 방문 기록이 없습니다</td></tr>
@@ -65,7 +105,7 @@
       </table>
     </div>
   </section>
-  <p class="adm-note">외부(Cloudflare 경유) 접속만 기록합니다. 관리자로 로그인한 동안의 내 방문, 정적 파일, 측정용 API는 빠집니다. 기록은 90일 뒤 자동 삭제됩니다.</p>
+  <p class="adm-note">외부(Cloudflare 경유) 접속만 기록합니다. 체험은 Lab 5 실행 버튼과 PMS 업무 상태 변경입니다. 관리자로 로그인한 동안의 내 방문, 정적 파일, 측정용 API는 빠집니다. 기록은 90일 뒤 자동 삭제됩니다.</p>
 </main>
 </body>
 </html>
