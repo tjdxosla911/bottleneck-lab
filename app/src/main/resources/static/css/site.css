@@ -337,3 +337,23 @@ header.top nav a.nav-cv{background:#2563eb;color:#fff;padding:6px 14px;border-ra
 header.top nav a.nav-cv:hover{background:#1d4ed8;color:#fff}
 .hero-cta{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:16px}
 .hero-cta span{color:var(--muted);font-size:15px;margin-left:6px}
+
+/* admin RPM chart */
+.rpm-head{display:flex;justify-content:space-between;align-items:center}
+.rpm-range{display:flex;gap:6px}
+.rpm-range a{padding:5px 11px;border-radius:8px;background:#f3f4f6;color:#374151;text-decoration:none;font-size:13px}
+.rpm-range a.on{background:#2563eb;color:#fff}
+.rpm-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:8px 0 12px}
+.rpm-stats div{background:#f9fafb;border-radius:10px;padding:10px 14px}
+.rpm-stats small{display:block;color:#666;font-size:12px;font-weight:600}
+.rpm-stats b{font-size:22px;color:#191919}.rpm-stats b.bad{color:#dc3c3d}
+.rpm-stats span{color:#666;font-size:12px;margin-left:6px}
+.rpm-legend{display:flex;gap:16px;font-size:13px;color:#191919;margin-bottom:4px}
+.rpm-legend i{display:inline-block;width:14px;height:3px;border-radius:2px;vertical-align:middle;margin-right:6px}
+.rpm-legend i.s1{background:#257de0}.rpm-legend i.s2{background:#f47230}
+.rpm-chart{position:relative;height:240px}.rpm-chart.small{height:150px}
+.rpm-chart svg{display:block;width:100%;height:100%;overflow:visible}
+.rpm-sub{font-size:14px;margin:14px 0 4px;color:#191919}
+.rpm-tip{position:fixed;pointer-events:none;background:#fff;border:1px solid #e5e7eb;border-radius:8px;padding:8px 10px;font-size:12px;color:#191919;box-shadow:0 4px 14px rgba(0,0,0,.08);z-index:10;white-space:nowrap}
+.rpm-tip b{display:block;margin-bottom:4px}.rpm-tip i{display:inline-block;width:10px;height:3px;border-radius:2px;vertical-align:middle;margin-right:5px}
+.rpm-table summary{cursor:pointer;color:#2563eb;font-size:13px;margin-top:10px}

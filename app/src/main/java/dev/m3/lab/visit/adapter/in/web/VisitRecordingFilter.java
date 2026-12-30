@@ -1,5 +1,6 @@
 package dev.m3.lab.visit.adapter.in.web;
 
+import dev.m3.lab.visit.application.port.in.CountTrafficUseCase;
 import dev.m3.lab.visit.application.port.in.RecordVisitUseCase;
 import dev.m3.lab.visit.domain.Visit;
 import jakarta.servlet.FilterChain;
@@ -31,9 +32,11 @@ class VisitRecordingFilter extends OncePerRequestFilter {
     private static final Pattern SKIP = Pattern.compile("^/(admin|lab/|actuator|css/|js/|img/|favicon|error)");
 
     private final RecordVisitUseCase visits;
+    private final CountTrafficUseCase traffic;
 
-    VisitRecordingFilter(RecordVisitUseCase visits) {
+    VisitRecordingFilter(RecordVisitUseCase visits, CountTrafficUseCase traffic) {
         this.visits = visits;
+        this.traffic = traffic;
     }
 
     @Override
@@ -43,9 +46,11 @@ class VisitRecordingFilter extends OncePerRequestFilter {
         chain.doFilter(req, res);
         String ip = req.getHeader("CF-Connecting-IP");
         if (ip == null) return;
+        String path = req.getRequestURI();
+        long millis = (System.nanoTime() - t0) / 1_000_000;
+        if (!path.startsWith("/admin")) traffic.count(isPage(req, res, path), res.getStatus(), millis);
         HttpSession session = req.getSession(false);
         if (session != null && session.getAttribute(AdminController.SESSION_KEY) != null) return;
-        String path = req.getRequestURI();
         Instant now = Instant.now();
         Tried tried = tried(req, res, path, (System.nanoTime() - t0) / 1e9);
         if (tried != null) {
@@ -53,11 +58,16 @@ class VisitRecordingFilter extends OncePerRequestFilter {
                     req.getHeader("Referer"), req.getHeader("User-Agent"), tried.action(), tried.result()));
             return;
         }
-        if (!"GET".equals(req.getMethod()) || res.getStatus() != 200 || SKIP.matcher(path).find()) return;
-        String type = res.getContentType();
-        if (!path.startsWith("/files/") && (type == null || !type.startsWith("text/html"))) return;
+        if (!isPage(req, res, path)) return;
         visits.record(Visit.of(now, ip, req.getHeader("CF-IPCountry"), req.getHeader("cf-ipcity"), path,
                 req.getHeader("Referer"), req.getHeader("User-Agent")));
+    }
+
+    /** A page view: a successful GET of an HTML page or a file download, outside the APIs and static assets. */
+    private static boolean isPage(HttpServletRequest req, HttpServletResponse res, String path) {
+        if (!"GET".equals(req.getMethod()) || res.getStatus() != 200 || SKIP.matcher(path).find()) return false;
+        String type = res.getContentType();
+        return path.startsWith("/files/") || (type != null && type.startsWith("text/html"));
     }
 
     private record Tried(String action, String result) { }

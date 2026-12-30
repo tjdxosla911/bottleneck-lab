@@ -2,6 +2,7 @@ package dev.m3.lab.visit.adapter.in.web;
 
 import dev.m3.lab.visit.application.port.in.AdminLoginUseCase;
 import dev.m3.lab.visit.application.port.in.AdminLoginUseCase.Result;
+import dev.m3.lab.visit.application.port.in.TrafficQuery;
 import dev.m3.lab.visit.application.port.in.VisitReportQuery;
 import dev.m3.lab.visit.domain.Visit;
 import jakarta.servlet.http.HttpServletRequest;
@@ -23,10 +24,12 @@ class AdminController {
 
     private final AdminLoginUseCase login;
     private final VisitReportQuery report;
+    private final TrafficQuery traffic;
 
-    AdminController(AdminLoginUseCase login, VisitReportQuery report) {
+    AdminController(AdminLoginUseCase login, VisitReportQuery report, TrafficQuery traffic) {
         this.login = login;
         this.report = report;
+        this.traffic = traffic;
     }
 
     private static boolean signedIn(HttpSession session) {
@@ -97,9 +100,10 @@ class AdminController {
 
     @GetMapping("/admin/visits")
     String visits(@RequestParam(defaultValue = "7") int days, @RequestParam(defaultValue = "false") boolean bots,
-                  HttpServletRequest req, Model model) {
+                  @RequestParam(defaultValue = "1") int h, HttpServletRequest req, Model model) {
         if (!signedIn(req.getSession(false))) return "redirect:/admin/login";
         model.addAttribute("r", report.report(days, bots));
+        model.addAttribute("t", traffic.series(h));
         model.addAttribute("country", (Function<String, String>) Visit::countryName);
         model.addAttribute("time", DateTimeFormatter.ofPattern("MM-dd HH:mm:ss").withZone(Visit.KST));
         return "admin-visits";

@@ -10,9 +10,9 @@
 <header class="adm-top">
   <b>Bottleneck Lab · 방문 기록</b>
   <nav>
-    <a th:each="d : ${ {1, 7, 30, 90} }" th:href="@{/admin/visits(days=${d}, bots=${r.bots})}"
+    <a th:each="d : ${ {1, 7, 30, 90} }" th:href="@{/admin/visits(days=${d}, bots=${r.bots}, h=${t.hours})}"
        th:classappend="${d == r.days} ? 'on'" th:text="${d == 1} ? '오늘' : ${d} + '일'"></a>
-    <a th:href="@{/admin/visits(days=${r.days}, bots=${!r.bots})}" th:classappend="${r.bots} ? 'on'">봇 포함</a>
+    <a th:href="@{/admin/visits(days=${r.days}, bots=${!r.bots}, h=${t.hours})}" th:classappend="${r.bots} ? 'on'">봇 포함</a>
   </nav>
   <a class="btn" th:href="@{/admin/password}">비밀번호 변경</a>
   <form method="post" th:action="@{/admin/logout}"><button type="submit" class="btn">로그아웃</button></form>
@@ -24,6 +24,36 @@
     <div><small>데모 체험</small><b th:text="${#numbers.formatInteger(r.tries, 1, 'COMMA')} + '회 · ' + ${r.testers} + '명'"></b></div>
     <div><small>이력서 다운로드</small><b th:text="${#numbers.formatInteger(r.resumeDownloads, 1, 'COMMA')}"></b></div>
   </div>
+
+  <section class="adm-box" id="rpm">
+    <div class="rpm-head">
+      <h2>분당 요청 (RPM) <small th:text="${t.bucketMinutes == 1} ? '1분 단위' : ${t.bucketMinutes} + '분 평균'"></small></h2>
+      <nav class="rpm-range">
+        <a th:each="x : ${ {1, 6, 24, 168} }" th:href="@{/admin/visits(days=${r.days}, bots=${r.bots}, h=${x})} + '#rpm'"
+           th:classappend="${x == t.hours} ? 'on'" th:text="${x == 168} ? '7일' : ${x} + '시간'"></a>
+      </nav>
+    </div>
+    <div class="rpm-stats">
+      <div><small>최근 RPM</small><b th:text="${#numbers.formatDecimal(t.currentRpm(), 1, 1)}"></b></div>
+      <div><small>최고 RPM</small><b th:text="${#numbers.formatDecimal(t.peakRpm, 1, 0)}"></b>
+        <span th:if="${t.peakAt != null}" th:text="${time.format(t.peakAt)}"></span></div>
+      <div><small>요청 합계</small><b th:text="${#numbers.formatInteger(t.requests, 1, 'COMMA')}"></b></div>
+      <div><small>5xx 오류</small><b th:text="${t.errors}" th:classappend="${t.errors > 0} ? 'bad'"></b></div>
+    </div>
+    <div class="rpm-legend"><span><i class="s1"></i>전체 요청</span><span><i class="s2"></i>페이지 조회</span></div>
+    <div class="rpm-chart" id="rpm-chart" role="img" aria-label="분당 요청 수 추이"></div>
+    <h3 class="rpm-sub">응답 시간 p95 (ms)</h3>
+    <div class="rpm-chart small" id="rpm-p95" role="img" aria-label="응답 시간 p95 추이"></div>
+    <div class="rpm-tip" id="rpm-tip" hidden></div>
+    <details class="rpm-table"><summary>표로 보기</summary><div class="table-wrap"><table>
+      <thead><tr><th>시각</th><th>전체 RPM</th><th>페이지 RPM</th><th>5xx</th><th>p95 ms</th></tr></thead>
+      <tbody id="rpm-rows"></tbody></table></div></details>
+    <p class="adm-note">외부(Cloudflare 경유) 요청 전체를 셉니다(정적 파일·API 포함, 관리자 화면 제외). 서버 재시작 중인 1분은 빠질 수 있습니다.</p>
+    <script th:inline="javascript">
+      window.RPM = { times: /*[[${t.times()}]]*/ [], rpm: /*[[${t.rpms()}]]*/ [], page: /*[[${t.pageRpms()}]]*/ [],
+                     errors: /*[[${t.errorCounts()}]]*/ [], p95: /*[[${t.p95s()}]]*/ [], hours: /*[[${t.hours}]]*/ 1 };
+    </script>
+  </section>
 
   <section class="adm-box">
     <h2>데모를 체험한 방문자 <small>IP 기준 · 최대 50명</small></h2>
@@ -108,5 +138,6 @@
   </section>
   <p class="adm-note">외부(Cloudflare 경유) 접속만 기록합니다. 체험은 Lab 5 실행 버튼과 PMS 업무 상태 변경입니다. 관리자로 로그인한 동안의 내 방문, 정적 파일, 측정용 API는 빠집니다. 기록은 90일 뒤 자동 삭제됩니다.</p>
 </main>
+<script th:src="@{/js/admin-rpm.js}"></script>
 </body>
 </html>

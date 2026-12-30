@@ -3,6 +3,7 @@ package dev.m3.lab.visit.application.service;
 import dev.m3.lab.visit.application.port.in.PurgeExpiredVisitsUseCase;
 import dev.m3.lab.visit.application.port.in.RecordVisitUseCase;
 import dev.m3.lab.visit.application.port.in.VisitReportQuery;
+import dev.m3.lab.visit.application.port.out.TrafficStorePort;
 import dev.m3.lab.visit.application.port.out.VisitStorePort;
 import dev.m3.lab.visit.application.port.out.VisitStorePort.Dimension;
 import dev.m3.lab.visit.domain.Visit;
@@ -29,14 +30,16 @@ public class VisitService implements RecordVisitUseCase, VisitReportQuery, Purge
     private static final Logger log = LoggerFactory.getLogger(VisitService.class);
 
     private final VisitStorePort store;
+    private final TrafficStorePort traffic;
 
     /** One writer and a bounded queue: under a flood the extra page views are dropped, never the pages. */
     private final ThreadPoolExecutor writer = new ThreadPoolExecutor(1, 1, 0, TimeUnit.SECONDS,
             new ArrayBlockingQueue<>(1000), Thread.ofVirtual().name("visit-writer").factory(),
             new ThreadPoolExecutor.DiscardPolicy());
 
-    public VisitService(VisitStorePort store) {
+    public VisitService(VisitStorePort store, TrafficStorePort traffic) {
         this.store = store;
+        this.traffic = traffic;
     }
 
     @Override
@@ -64,6 +67,8 @@ public class VisitService implements RecordVisitUseCase, VisitReportQuery, Purge
 
     @Override
     public long purgeExpired() {
-        return store.deleteBefore(Instant.now().minus(RETENTION));
+        Instant before = Instant.now().minus(RETENTION);
+        traffic.deleteBefore(before);
+        return store.deleteBefore(before);
     }
 }
