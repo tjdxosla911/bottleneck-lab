@@ -1,9 +1,11 @@
 package dev.m3.lab.event.adapter.out.persistence;
 
 import dev.m3.lab.event.application.port.out.*;
+import dev.m3.lab.event.domain.DuplicateOrderException;
 import dev.m3.lab.event.domain.EventProduct;
 import dev.m3.lab.event.domain.Order;
 import dev.m3.lab.global.variant.Variant;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -48,7 +50,11 @@ class EventPersistenceAdapter implements LoadProductPort, WriteStockPort, SaveOr
         if (products.decreaseIfAvailable(order.productId()) == 0) {
             return false;
         }
-        save(order);
+        try {
+            orders.saveAndFlush(new EventOrderJpaEntity(order.productId(), order.userId(), order.variant().key()));
+        } catch (DataIntegrityViolationException e) {
+            throw new DuplicateOrderException(); // unique index hit: the stock decrement above rolls back with it
+        }
         return true;
     }
 
