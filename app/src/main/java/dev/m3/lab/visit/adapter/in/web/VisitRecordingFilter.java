@@ -50,8 +50,8 @@ class VisitRecordingFilter extends OncePerRequestFilter {
         if (ip == null) return;
         String path = req.getRequestURI();
         long millis = (System.nanoTime() - t0) / 1_000_000;
+        if (AdminSession.signedIn(req)) return; // the admin's own browsing is not traffic either
         if (!path.startsWith("/admin")) traffic.count(isPage(req, res, path), res.getStatus(), millis);
-        if (AdminSession.signedIn(req)) return;
         Instant now = Instant.now();
         Tried tried = tried(req, res, path, (System.nanoTime() - t0) / 1e9);
         if (tried != null) {
