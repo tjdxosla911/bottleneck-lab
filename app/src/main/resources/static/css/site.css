@@ -384,3 +384,29 @@ header.top nav a.nav-cv:hover{background:#1d4ed8;color:#fff}
 .live-err{color:#991b1b;background:#fef2f2;border-radius:8px;padding:10px 12px}
 .live-fine{color:var(--muted);font-size:13px !important}
 .mon-live{margin-top:8px;font-size:14px;color:#1e3a8a;background:#eff6ff;border-radius:8px;padding:8px 12px}
+/* home: first screen = who, philosophy, career */
+.hm-top{border-top:0;display:grid;grid-template-columns:1.25fr 1fr;gap:28px;padding:36px 0 28px;align-items:start}
+.hm-me h1{font-size:34px;line-height:1.35;margin:8px 0 20px}
+.hm-rules{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:12px}
+.hm-rules div{border:1px solid var(--line);border-radius:12px;padding:14px;background:var(--bg)}
+.hm-rules b{display:block;font-size:15px;margin-bottom:4px}
+.hm-rules span{font-size:13px;color:var(--muted);line-height:1.5}
+.hm-wins{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}
+.hm-wins a{border:1px solid var(--line);border-radius:12px;padding:14px;color:var(--ink)}
+.hm-wins a:hover{border-color:var(--accent)}
+.hm-wins b{display:block;font-size:19px;color:var(--good)}
+.hm-wins span{font-size:13px;color:var(--muted)}
+.hm-cv{border:1px solid var(--line);border-radius:14px;padding:18px 20px}
+.hm-cv-h{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px}
+.hm-cv-h b{font-size:17px} .hm-cv-h span{font-size:13px;color:var(--muted)}
+.hm-cv ol{list-style:none;margin:0;padding:0}
+.hm-cv li{display:grid;grid-template-columns:130px 1fr;column-gap:12px;padding:8px 0 8px 14px;border-left:2px solid var(--line);position:relative}
+.hm-cv li::before{content:"";position:absolute;left:-5px;top:14px;width:8px;height:8px;border-radius:50%;background:var(--line)}
+.hm-cv li.now::before{background:var(--accent)}
+.hm-cv li span{grid-row:span 2;font-size:12px;color:var(--muted);padding-top:2px}
+.hm-cv li b{font-size:14px} .hm-cv li em{font-style:normal;font-size:12.5px;color:var(--muted)}
+.hm-stack{margin-top:10px;padding-top:10px;border-top:1px solid var(--line);font-size:12.5px;color:var(--muted)}
+.hm-h{font-size:20px;margin:8px 0 14px}
+.cards:has(.card-live){grid-template-columns:repeat(3,1fr)}
+.card-live{background:var(--bg);border-style:dashed}
+@media (max-width:900px){.hm-top{grid-template-columns:1fr}.hm-rules,.hm-wins{grid-template-columns:1fr}.cards:has(.card-live){grid-template-columns:1fr}}

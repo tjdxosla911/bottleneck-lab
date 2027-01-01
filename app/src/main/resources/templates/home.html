@@ -4,29 +4,41 @@
 <body>
 <header th:replace="~{layout :: header}"></header>
 <div class="wrap">
-  <div class="hero hero-top">
-    <div class="eyebrow">Bottleneck Engineering Lab</div>
-    <h1>병목을 부셔버리는 개발자</h1>
-    <div class="hero-cta">
-      <a class="btn primary" th:href="@{/files/resume.pdf}" download>경력서 PDF 받기</a>
-      <a class="btn" th:href="@{/about}">경력 요약 보기</a>
-      <span>Java/Spring 백엔드 · 8년+ · 실측한 병목 Lab 5개</span>
+  <section class="hm-top">
+    <div class="hm-me">
+      <div class="eyebrow">Sungtae · Java/Spring 백엔드 · 8년+</div>
+      <h1>느려진 이유를 숫자로 찾고,<br>고친 결과를 숫자로 증명합니다</h1>
+      <div class="hm-rules">
+        <div><b>재현부터</b><span>"느리다"를 숫자로 재현해 원인부터 확정합니다</span></div>
+        <div><b>근거로 결정</b><span>선택마다 대안과 측정값을 남깁니다</span></div>
+        <div><b>운영까지</b><span>모니터링과 장애 복구까지 갖춰야 완성입니다</span></div>
+      </div>
+      <div class="hm-wins">
+        <a th:href="@{/labs/dealer-dashboard}"><b>4.0초 → 0.02초</b><span>대리점 첫 화면 · Lab 5</span></a>
+        <a th:href="@{/labs/event-open}"><b>초과판매 900 → 0</b><span>1,000명 동시 주문 · Lab 1</span></a>
+        <a th:href="@{/labs/excel-rush}"><b>3명 → 400명</b><span>동시 엑셀 다운로드 · Lab 2</span></a>
+      </div>
+      <div class="hero-cta">
+        <a class="btn primary" th:href="@{/files/resume.pdf}" download>경력서 PDF 받기</a>
+        <a class="btn" th:href="@{/about}">경력 자세히</a>
+        <a class="btn" th:href="@{/live}">라이브 시연</a>
+      </div>
     </div>
-  </div>
-</div>
-<div class="hero-art">
-  <div class="hero-art-in">
-    <img class="f0" th:src="@{/img/hero-0.webp}" width="1640" height="656" fetchpriority="high"
-         alt="병목(Bottle-neck)을 부수는 개발자: Lab 1~4 병 앞에 선 그림. 병에 마우스를 올리면 그 병을 깨뜨립니다">
-    <img class="fx f1" th:src="@{/img/hero-1.webp}" width="1640" height="656" alt="" aria-hidden="true">
-    <img class="fx f2" th:src="@{/img/hero-2.webp}" width="1640" height="656" alt="" aria-hidden="true">
-    <img class="fx f3" th:src="@{/img/hero-3.webp}" width="1640" height="656" alt="" aria-hidden="true">
-    <img class="fx f4" th:src="@{/img/hero-4.webp}" width="1640" height="656" alt="" aria-hidden="true">
-    <a class="hs hs1" th:href="@{/labs/event-open}" aria-label="Lab 1 이벤트 오픈"></a>
-    <a class="hs hs2" th:href="@{/labs/excel-rush}" aria-label="Lab 2 엑셀 다운로드"></a>
-    <a class="hs hs3" th:href="@{/labs/index-misuse}" aria-label="Lab 3 인덱스"></a>
-    <a class="hs hs4" th:href="@{/labs/progress}" aria-label="Lab 4 진척률"></a>
-  </div>
+    <div class="hm-cv">
+      <div class="hm-cv-h"><b>경력</b><span>2014 – 2026 · 6개 도메인</span></div>
+      <ol>
+        <li class="now"><span>2025.07 – 2026.12</span><b>PMS 솔루션 개발</b><em>프리랜서 · WBS·진척률·대량 엑셀</em></li>
+        <li><span>2022.09 – 2023.03</span><b>렌탈 가전 자사몰 운영</b><em>팀장 · SAP 연계 양도·양수</em></li>
+        <li><span>2022.05 – 2022.07</span><b>자체 솔루션 개발</b><em>팀장 · Node.js · React</em></li>
+        <li><span>2021.07 – 2022.05</span><b>화장품 자사몰 운영</b><em>외부 CRM 중복 호출 수정 · 무한 스크롤</em></li>
+        <li><span>2018.11 – 2020.12</span><b>창호·시공관리 시스템</b><em>대리점 첫 화면 4초+ → 1초 미만</em></li>
+        <li><span>2018.04 – 2018.11</span><b>출장 관리 · HR 평가 개발</b><em>Java · JSP · Oracle</em></li>
+        <li><span>2014.08 – 2018.03</span><b>웹 로그 분석 솔루션</b><em>설치·검수 · 접수 티켓 자동화</em></li>
+      </ol>
+      <div class="hm-stack">Java · Spring Boot · JPA · QueryDSL · PostgreSQL · Oracle · MySQL · React</div>
+    </div>
+  </section>
+  <h2 class="hm-h">실측한 병목 Lab</h2>
 </div>
 <main class="wrap">
   <div class="cards">
@@ -60,8 +72,28 @@
       <p>이번 달 시공·정산 예정 금액·인력을 한 번에 다 조인해 구하던 화면을, 테이블별로 집계를 분리하고 조인해 같은 숫자를 빠르게.</p>
       <div class="metric">사장님 첫 화면 <span class="bad">4.0초</span> → <span class="good">0.02초</span> (Oracle, 이력 1년)</div>
     </a>
+    <a class="card card-live" th:href="@{/live}">
+      <span class="tag">▶ 직접 해 보기</span>
+      <h3>라이브 시연</h3>
+      <p>Lab 1·2의 부하를 이 서버에 직접 걸어 봅니다. 시연 토큰은 요청하시면 보내 드립니다.</p>
+      <div class="metric">주문 1,000건 · 엑셀 20건 동시 요청</div>
+    </a>
   </div>
 </main>
+<div class="hero-art">
+  <div class="hero-art-in">
+    <img class="f0" th:src="@{/img/hero-0.webp}" width="1640" height="656" fetchpriority="high"
+         alt="병목(Bottle-neck)을 부수는 개발자: Lab 1~4 병 앞에 선 그림. 병에 마우스를 올리면 그 병을 깨뜨립니다">
+    <img class="fx f1" th:src="@{/img/hero-1.webp}" width="1640" height="656" alt="" aria-hidden="true">
+    <img class="fx f2" th:src="@{/img/hero-2.webp}" width="1640" height="656" alt="" aria-hidden="true">
+    <img class="fx f3" th:src="@{/img/hero-3.webp}" width="1640" height="656" alt="" aria-hidden="true">
+    <img class="fx f4" th:src="@{/img/hero-4.webp}" width="1640" height="656" alt="" aria-hidden="true">
+    <a class="hs hs1" th:href="@{/labs/event-open}" aria-label="Lab 1 이벤트 오픈"></a>
+    <a class="hs hs2" th:href="@{/labs/excel-rush}" aria-label="Lab 2 엑셀 다운로드"></a>
+    <a class="hs hs3" th:href="@{/labs/index-misuse}" aria-label="Lab 3 인덱스"></a>
+    <a class="hs hs4" th:href="@{/labs/progress}" aria-label="Lab 4 진척률"></a>
+  </div>
+</div>
 <footer th:replace="~{layout :: footer}"></footer>
 </body>
 </html>
